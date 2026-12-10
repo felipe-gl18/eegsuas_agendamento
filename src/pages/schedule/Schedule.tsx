@@ -437,6 +437,7 @@ export default function Schedule() {
               className="space-y-5"
             >
               {/* Formação */}
+              {/* Formação */}
               <div className="space-y-2">
                 <label className="text-sm font-medium">Formação</label>
 
@@ -445,7 +446,13 @@ export default function Schedule() {
                   onValueChange={handleFormationChange}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Selecione uma formação" />
+                    <SelectValue placeholder="Selecione uma formação">
+                      {
+                        formations.find(
+                          (formation) => formation.id === selectedFormationId,
+                        )?.name
+                      }
+                    </SelectValue>
                   </SelectTrigger>
 
                   <SelectContent>
@@ -474,7 +481,13 @@ export default function Schedule() {
                           ? "Carregando módulos..."
                           : "Selecione um módulo"
                       }
-                    />
+                    >
+                      {
+                        availableModules.find(
+                          (module) => module.id === selectedModuleId,
+                        )?.name
+                      }
+                    </SelectValue>
                   </SelectTrigger>
 
                   <SelectContent>
