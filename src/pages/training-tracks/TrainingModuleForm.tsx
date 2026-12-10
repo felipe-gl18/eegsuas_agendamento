@@ -1,10 +1,16 @@
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircleIcon, Loader2Icon } from "lucide-react";
+import {
+  AlertCircleIcon,
+  Loader2Icon,
+  PlusIcon,
+  Trash2Icon,
+} from "lucide-react";
 
 import {
   trainingModuleSchema,
   type TrainingModuleFormData,
+  type TrainingModuleFormPropsData,
 } from "../../schemas/training-module.schema";
 
 import {
@@ -16,15 +22,14 @@ import {
 
 import { Alert, AlertDescription } from "../../components/ui/alert";
 import { Input } from "../../components/ui/input";
-import { Textarea } from "../../components/ui/textarea";
 import { Button } from "../../components/ui/button";
 
 export interface TrainingModuleFormProps {
-  defaultValues?: TrainingModuleFormData;
+  defaultValues?: TrainingModuleFormPropsData;
   isSubmitting: boolean;
   error?: string | null;
   submitLabel?: string;
-  onSubmit: (data: TrainingModuleFormData) => Promise<void>;
+  onSubmit: (data: TrainingModuleFormPropsData) => Promise<void>;
   onCancel: () => void;
 }
 
@@ -38,14 +43,32 @@ export default function TrainingModuleForm({
 }: TrainingModuleFormProps) {
   const form = useForm<TrainingModuleFormData>({
     resolver: zodResolver(trainingModuleSchema),
-    defaultValues: defaultValues ?? {
-      name: "",
-      description: "",
+    defaultValues: {
+      name: defaultValues?.name ?? "",
+      workloadHours: defaultValues?.workloadHours ?? 1,
+      competencies:
+        defaultValues?.competencies.map((value) => ({ value })) ?? [],
     },
   });
 
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "competencies",
+  });
+
   async function handleSubmit(data: TrainingModuleFormData) {
-    await onSubmit(data);
+    await onSubmit({
+      name: data.name.trim(),
+      workloadHours: Number(data.workloadHours),
+      competencies: data.competencies
+        .map((item) => item.value.trim())
+        .filter(Boolean),
+    });
+  }
+
+  function addCompetency() {
+    if (fields.length >= 50) return;
+    append({ value: "" });
   }
 
   return (
@@ -62,7 +85,6 @@ export default function TrainingModuleForm({
           </Alert>
         )}
 
-        {/* Nome */}
         <Controller
           name="name"
           control={form.control}
@@ -75,8 +97,8 @@ export default function TrainingModuleForm({
                 id="module-name"
                 placeholder="Ex.: Fundamentos da Assistência Social"
                 maxLength={150}
-                aria-invalid={fieldState.invalid}
                 disabled={isSubmitting}
+                aria-invalid={fieldState.invalid}
               />
 
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -84,39 +106,111 @@ export default function TrainingModuleForm({
           )}
         />
 
-        {/* Descrição */}
         <Controller
-          name="description"
+          name="workloadHours"
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="module-description">
-                Descrição{" "}
-                <span className="font-normal text-muted-foreground">
-                  (opcional)
-                </span>
+              <FieldLabel htmlFor="module-workload">
+                Carga horária (horas)
               </FieldLabel>
 
-              <Textarea
-                {...field}
-                id="module-description"
-                placeholder="Descreva o conteúdo deste módulo..."
-                className="min-h-28 resize-y"
-                maxLength={1000}
-                aria-invalid={fieldState.invalid}
+              <Input
+                id="module-workload"
+                type="number"
+                min={1}
+                step={1}
+                placeholder="Ex.: 20"
+                value={field.value ?? ""}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  field.onChange(value === "" ? undefined : Number(value));
+                }}
+                onBlur={field.onBlur}
+                name={field.name}
+                ref={field.ref}
                 disabled={isSubmitting}
+                aria-invalid={fieldState.invalid}
               />
-
-              <div className="flex justify-end">
-                <span className="text-xs text-muted-foreground">
-                  {field.value.length}/1000
-                </span>
-              </div>
 
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
         />
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <FieldLabel>Competências</FieldLabel>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Informe as competências desenvolvidas neste módulo.
+              </p>
+            </div>
+
+            <span className="text-xs text-muted-foreground">
+              {fields.length}/50
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {fields.map((item, index) => (
+              <div key={item.id} className="flex items-start gap-2">
+                <div className="min-w-0 flex-1">
+                  <Controller
+                    name={`competencies.${index}.value`}
+                    control={form.control}
+                    render={({ field, fieldState }) => (
+                      <Field data-invalid={fieldState.invalid}>
+                        <Input
+                          {...field}
+                          placeholder={`Competência ${index + 1}`}
+                          maxLength={300}
+                          aria-label={`Competência ${index + 1}`}
+                          disabled={isSubmitting}
+                          aria-invalid={fieldState.invalid}
+                        />
+
+                        {fieldState.invalid && (
+                          <FieldError errors={[fieldState.error]} />
+                        )}
+                      </Field>
+                    )}
+                  />
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label={`Remover competência ${index + 1}`}
+                  title="Remover competência"
+                  className="shrink-0 text-destructive hover:bg-destructive/10"
+                  onClick={() => remove(index)}
+                  disabled={isSubmitting}
+                >
+                  <Trash2Icon className="size-4" />
+                </Button>
+              </div>
+            ))}
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={addCompetency}
+            disabled={isSubmitting || fields.length >= 50}
+          >
+            <PlusIcon className="mr-2 size-4" />
+            Adicionar competência
+          </Button>
+
+          {fields.length === 0 && (
+            <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
+              Nenhuma competência adicionada.
+            </p>
+          )}
+        </div>
       </FieldGroup>
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

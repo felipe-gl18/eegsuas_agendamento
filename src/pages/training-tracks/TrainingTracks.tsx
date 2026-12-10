@@ -1,4 +1,5 @@
 import AddTrainingTrack from "./AddTrainingTrack";
+import TrainingTracksImport from "./TrainingTracksImport";
 import TrainingTracksList from "./TrainingTracksList";
 
 export default function TrainingTracks() {
@@ -15,6 +16,10 @@ export default function TrainingTracks() {
             Gerencie as formações, suas cargas horárias e conteúdos
             programáticos.
           </p>
+        </div>
+
+        <div className="flex gap-4 sm:ml-auto">
+          <TrainingTracksImport />
         </div>
 
         <AddTrainingTrack />

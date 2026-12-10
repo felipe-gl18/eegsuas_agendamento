@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PlusIcon } from "lucide-react";
 
 import { useFormations } from "../../contexts/formations/useFormations";
+import { useTrainingAxis } from "../../contexts/training-axis/useTrainingAxis";
 
 import TrainingTrackForm from "./TrainingTrackForm";
 
@@ -21,6 +22,12 @@ export default function AddTrainingTrack() {
   const [open, setOpen] = useState(false);
 
   const { createFormation, isSubmitting, error, clearError } = useFormations();
+
+  const { axes, fetchAxes, isLoading } = useTrainingAxis();
+
+  useEffect(() => {
+    fetchAxes().catch(() => {});
+  }, [fetchAxes]);
 
   function handleOpenChange(value: boolean) {
     setOpen(value);
@@ -63,6 +70,7 @@ export default function AddTrainingTrack() {
         {open && (
           <TrainingTrackForm
             isSubmitting={isSubmitting}
+            axes={axes}
             error={error}
             submitLabel="Cadastrar formação"
             onSubmit={handleSubmit}

@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { PlusIcon } from "lucide-react";
 
-import { useFormations } from "../../contexts/formations/useFormations";
-
 import ModuleForm from "./TrainingModuleForm";
 
 import { Button } from "../../components/ui/button";
@@ -12,14 +10,13 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "../../components/ui/dialog";
 
-import type { TrainingModuleFormData } from "../../schemas/training-module.schema";
+import type { TrainingModuleFormPropsData } from "../../schemas/training-module.schema";
+import { useFormations } from "../../contexts/formations/useFormations";
 
 interface AddTrainingModuleProps {
   formationId: string;
-  nextOrder?: number;
 }
 
 export default function AddTrainingModule({
@@ -37,9 +34,14 @@ export default function AddTrainingModule({
     }
   }
 
-  async function handleSubmit(data: TrainingModuleFormData) {
+  async function handleSubmit(data: TrainingModuleFormPropsData) {
     try {
-      await createModule(formationId, data);
+      await createModule(formationId, {
+        name: data.name,
+        workloadHours: data.workloadHours,
+        competencies: data.competencies,
+      });
+
       setOpen(false);
     } catch {
       // O contexto já disponibiliza a mensagem de erro.
@@ -48,12 +50,14 @@ export default function AddTrainingModule({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger>
-        <Button className="bg-[#3B82F6] text-white hover:bg-[#2563EB]">
-          <PlusIcon className="mr-2 size-4" />
-          Novo módulo
-        </Button>
-      </DialogTrigger>
+      <Button
+        type="button"
+        onClick={() => handleOpenChange(true)}
+        className="bg-[#3B82F6] text-white hover:bg-[#2563EB]"
+      >
+        <PlusIcon className="mr-2 size-4" />
+        Novo módulo
+      </Button>
 
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[550px]">
         <DialogHeader>
@@ -70,7 +74,8 @@ export default function AddTrainingModule({
           <ModuleForm
             defaultValues={{
               name: "",
-              description: "",
+              workloadHours: 1,
+              competencies: [],
             }}
             isSubmitting={isSubmitting}
             error={error}

@@ -8,9 +8,15 @@ import AddTrainingModule from "./AddTrainingModule";
 
 import { Button } from "../../components/ui/button";
 import { Skeleton } from "../../components/ui/skeleton";
+
 import UpdateTrainingModule from "./UpdateTrainingModule";
 import DeleteTrainingModule from "./DeleteTrainingModule";
 import EnrolledStudents from "./EnrolledStudents";
+import CreateAnnouncementDialog from "./CreateAnnouncementDialog";
+import AnnouncementSheet from "./AnnouncementSheet";
+import AddTrainerDialog from "./AddTrainerDialog";
+import TrainersSheet from "./TrainerSheet";
+import TrainingTracksImport from "./TrainingTracksImport";
 
 export default function TrainingTrackDetails() {
   const { id } = useParams<{ id: string }>();
@@ -56,7 +62,7 @@ export default function TrainingTrackDetails() {
         <Button
           variant="outline"
           className="mt-5"
-          onClick={() => navigate("/formations")}
+          onClick={() => navigate("/dashboard/training-tracks")}
         >
           <ArrowLeft className="mr-2 size-4" />
           Voltar para formações
@@ -68,9 +74,6 @@ export default function TrainingTrackDetails() {
   const modules = [...(currentFormation.modules ?? [])].sort(
     (a, b) => a.order - b.order,
   );
-
-  const nextOrder =
-    modules.reduce((max, module) => Math.max(max, module.order), 0) + 1;
 
   return (
     <div className="space-y-7">
@@ -93,6 +96,16 @@ export default function TrainingTrackDetails() {
           <p className="mt-1 text-sm text-muted-foreground">
             Gerencie as informações e os módulos desta formação.
           </p>
+        </div>
+
+        <div className="flex gap-4 sm:ml-auto">
+          <AddTrainerDialog trackId={id!} />
+          <TrainersSheet trackId={id!} />
+        </div>
+
+        <div className="flex gap-4 sm:ml-auto">
+          <CreateAnnouncementDialog trackId={id!} />
+          <AnnouncementSheet trackId={id!} />
         </div>
       </div>
 
@@ -148,10 +161,7 @@ export default function TrainingTrackDetails() {
             </p>
           </div>
 
-          <AddTrainingModule
-            formationId={currentFormation.id}
-            nextOrder={nextOrder}
-          />
+          <AddTrainingModule formationId={currentFormation.id} />
         </div>
 
         {modules.length === 0 ? (
@@ -171,57 +181,68 @@ export default function TrainingTrackDetails() {
           </div>
         ) : (
           <div className="space-y-3">
-            {modules.map((module) => (
-              <div
-                key={module.id}
-                className="flex items-center gap-4 rounded-xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md"
-              >
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#514949]/10 font-bold text-[#514949]">
-                  {module.order}
-                </div>
+            {modules.map((module) => {
+              const competenciesText = module.competencies?.join(" • ") ?? "";
 
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold text-[#514949]">
-                    {module.name}
-                  </h3>
+              return (
+                <div
+                  key={module.id}
+                  className="flex items-center gap-4 rounded-xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md"
+                >
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-[#514949]/10 font-bold text-[#514949]">
+                    {module.order}
+                  </div>
 
-                  {module.description ? (
-                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                      {module.description}
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold text-[#514949]">
+                      {module.name}
+                    </h3>
+
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {module.workloadHours} horas
                     </p>
-                  ) : (
-                    <p className="mt-1 text-sm italic text-muted-foreground">
-                      Sem descrição.
-                    </p>
-                  )}
+
+                    {competenciesText ? (
+                      <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                        {competenciesText}
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-sm italic text-muted-foreground">
+                        Nenhuma competência cadastrada.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    <UpdateTrainingModule
+                      formationId={currentFormation.id}
+                      module={module}
+                    />
+
+                    <DeleteTrainingModule
+                      formationId={currentFormation.id}
+                      module={module}
+                    />
+                  </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <UpdateTrainingModule
-                    formationId={currentFormation.id}
-                    module={module}
-                  />
-                  <DeleteTrainingModule
-                    formationId={currentFormation.id}
-                    module={module}
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
-      <section className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-[#514949]">Participantes</h2>
 
-            <p className="mt-1 text-sm text-muted-foreground">
-              Todos os participantes da formação
-            </p>
-          </div>
+      {/* Participantes */}
+      <section className="space-y-5">
+        <div>
+          <h2 className="text-xl font-bold text-[#514949]">Participantes</h2>
+
+          <p className="mt-1 text-sm text-muted-foreground">
+            Todos os participantes da formação.
+          </p>
         </div>
+
         <div className="space-y-3">
-          <EnrolledStudents trackId={id} />
+          <EnrolledStudents trackId={id!} />
         </div>
       </section>
     </div>

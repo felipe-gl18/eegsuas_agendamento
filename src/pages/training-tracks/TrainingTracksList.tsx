@@ -14,6 +14,21 @@ import { DataSearch } from "../../components/shared/DataSearch.tsx";
 
 const PAGE_SIZE = 9;
 
+const statusConfig = {
+  NOT_STARTED: {
+    label: "Não iniciada",
+    className: "bg-gray-100 text-gray-700",
+  },
+  IN_PROGRESS: {
+    label: "Em andamento",
+    className: "bg-blue-50 text-blue-700",
+  },
+  COMPLETED: {
+    label: "Concluída",
+    className: "bg-green-50 text-green-700",
+  },
+};
+
 export default function TrainingTracksList() {
   const navigate = useNavigate();
 
@@ -122,8 +137,12 @@ export default function TrainingTracksList() {
                   <GraduationCap className="size-6 text-[#514949]" />
                 </div>
 
-                <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
-                  Formação
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-medium ${
+                    statusConfig[formation.status].className
+                  }`}
+                >
+                  {statusConfig[formation.status].label}
                 </span>
               </div>
 

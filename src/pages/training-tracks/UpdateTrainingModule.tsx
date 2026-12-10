@@ -9,18 +9,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../components/ui/dialog";
+
 import { useFormations } from "../../contexts/formations/useFormations";
-import type { TrainingModuleFormData } from "../../schemas/training-module.schema";
+
+import type { TrainingModuleFormPropsData } from "../../schemas/training-module.schema";
+import type { TrainingModule } from "../../contexts/formations/types";
+
 import ModuleForm from "./TrainingModuleForm";
 
 interface UpdateTrainingModuleProps {
   formationId: string;
-  module: {
-    id: string;
-    name: string;
-    description?: string | null;
-    order: number;
-  };
+  module: TrainingModule;
 }
 
 export default function UpdateTrainingModule({
@@ -39,9 +38,14 @@ export default function UpdateTrainingModule({
     }
   }
 
-  async function handleSubmit(data: TrainingModuleFormData) {
+  async function handleSubmit(data: TrainingModuleFormPropsData) {
     try {
-      await updateModule(formationId, module.id, data);
+      await updateModule(formationId, module.id, {
+        name: data.name,
+        workloadHours: data.workloadHours,
+        competencies: data.competencies,
+      });
+
       setOpen(false);
     } catch {
       // O contexto já disponibiliza a mensagem de erro.
@@ -70,7 +74,7 @@ export default function UpdateTrainingModule({
             </DialogTitle>
 
             <DialogDescription>
-              Altere os dados abaixo para atualizar o módulo.
+              Altere o nome, a carga horária e as competências deste módulo.
             </DialogDescription>
           </DialogHeader>
 
@@ -78,7 +82,8 @@ export default function UpdateTrainingModule({
             <ModuleForm
               defaultValues={{
                 name: module.name,
-                description: module.description ?? "",
+                workloadHours: module.workloadHours,
+                competencies: module.competencies ?? [],
               }}
               isSubmitting={isSubmitting}
               error={error}

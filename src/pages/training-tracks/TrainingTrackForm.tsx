@@ -19,8 +19,22 @@ import { Input } from "../../components/ui/input";
 import { Textarea } from "../../components/ui/textarea";
 import { Button } from "../../components/ui/button";
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select";
+
+export interface FormationAxis {
+  id: string;
+  name: string;
+}
+
 export interface FormationFormProps {
   defaultValues?: FormationFormData;
+  axes: FormationAxis[];
   isSubmitting: boolean;
   error?: string | null;
   submitLabel?: string;
@@ -30,6 +44,7 @@ export interface FormationFormProps {
 
 export default function TrainingTrackForm({
   defaultValues,
+  axes,
   isSubmitting,
   error,
   submitLabel = "Cadastrar formação",
@@ -39,6 +54,7 @@ export default function TrainingTrackForm({
   const form = useForm<FormationFormData>({
     resolver: zodResolver(formationSchema),
     defaultValues: defaultValues ?? {
+      axisId: "",
       name: "",
       description: "",
       workloadHours: 1,
@@ -46,7 +62,12 @@ export default function TrainingTrackForm({
   });
 
   async function handleSubmit(data: FormationFormData) {
-    await onSubmit(data);
+    await onSubmit({
+      axisId: data.axisId,
+      name: data.name.trim(),
+      description: data.description.trim(),
+      workloadHours: Number(data.workloadHours),
+    });
   }
 
   return (
@@ -62,6 +83,56 @@ export default function TrainingTrackForm({
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
+
+        {/* Eixo de formação */}
+        <Controller
+          name="axisId"
+          control={form.control}
+          render={({ field, fieldState }) => {
+            const selectedAxis = axes.find((axis) => axis.id === field.value);
+
+            return (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="formation-axis">
+                  Eixo de formação
+                </FieldLabel>
+
+                <Select
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  disabled={isSubmitting || axes.length === 0}
+                >
+                  <SelectTrigger
+                    id="formation-axis"
+                    aria-invalid={fieldState.invalid}
+                  >
+                    <SelectValue placeholder="Selecione um eixo de formação">
+                      {selectedAxis?.name}
+                    </SelectValue>
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    {axes.map((axis) => (
+                      <SelectItem key={axis.id} value={axis.id}>
+                        {axis.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                {axes.length === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    Nenhum eixo de formação disponível.
+                  </p>
+                )}
+
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            );
+          }}
+        />
 
         {/* Nome */}
         <Controller
@@ -134,6 +205,7 @@ export default function TrainingTrackForm({
                 value={field.value}
                 onChange={(event) => {
                   const value = event.target.value;
+
                   field.onChange(value === "" ? 0 : Number(value));
                 }}
                 onBlur={field.onBlur}
@@ -149,6 +221,7 @@ export default function TrainingTrackForm({
         />
       </FieldGroup>
 
+      {/* Botões */}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button
           type="button"
@@ -162,7 +235,7 @@ export default function TrainingTrackForm({
         <Button
           type="submit"
           className="bg-[#3B82F6] text-white hover:bg-[#2563EB]"
-          disabled={isSubmitting}
+          disabled={isSubmitting || axes.length === 0}
         >
           {isSubmitting ? (
             <>
