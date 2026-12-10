@@ -78,6 +78,8 @@ export function AuthenticationProvider({
   const [error, setError] = useState<string | null>(null);
 
   const isAuthenticated = !!user;
+  const isSuperAdmin = user?.role === "SUPER_ADMIN";
+  const isAdmin = isSuperAdmin || user?.role === "ADMIN";
 
   // Checks the current authentication session.
   const refreshSession = useCallback(async () => {
@@ -310,6 +312,8 @@ export function AuthenticationProvider({
       unities,
       occupations,
       isAuthenticated,
+      isAdmin,
+      isSuperAdmin,
       isLoading,
       isInitializing,
       error,
@@ -330,6 +334,8 @@ export function AuthenticationProvider({
       unities,
       occupations,
       isAuthenticated,
+      isAdmin,
+      isSuperAdmin,
       isLoading,
       isInitializing,
       error,

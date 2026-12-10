@@ -1,4 +1,4 @@
-export type UserRole = "PARTICIPANT" | "ADMIN" | "UNIVERSITY";
+export type UserRole = "SUPER_ADMIN" | "ADMIN" | "USER";
 
 export interface AuthUser {
   id: string;
@@ -58,6 +58,8 @@ export interface AuthenticationContextData {
   isAuthenticated: boolean;
   isLoading: boolean;
   isInitializing: boolean;
+  isAdmin: boolean;
+  isSuperAdmin: boolean;
   error: string | null;
 
   unities: Unity[];
