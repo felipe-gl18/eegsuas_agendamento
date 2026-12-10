@@ -96,6 +96,46 @@ export interface TrainingTrackDetails extends TrainingTrack {
   modules: TrainingModule[];
 }
 
+export type AttendanceMethod = "QR_CODE" | "MANUAL";
+
+export interface Attendance {
+  id: string;
+  enrollmentId: string;
+  trainingSessionId: string;
+  isPresent: boolean;
+  checkedInAt: string | null;
+  method: AttendanceMethod | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Retorno de GET /training-sessions/:id/attendances */
+export interface SessionAttendance extends Attendance {
+  enrollment: {
+    id: string;
+    user: { id: string; name: string; email: string };
+  };
+}
+
+/** Retorno de POST /training-sessions/:id/check-in-tokens */
+export interface CheckInToken {
+  /** Token em texto puro (só vem nessa resposta). */
+  token: string;
+  /** URL completa que está dentro do QR Code. */
+  checkInUrl: string;
+  /** Imagem PNG em base64, pronta para <img src=... />. */
+  qrCodeDataUrl: string;
+  /** ISO string. */
+  expiresAt: string;
+}
+
+/** Retorno de POST /attendances/check-in */
+export interface CheckInResult {
+  trainingSessionId: string;
+  isPresent: boolean;
+  checkedInAt: string | null;
+}
+
 /* -------------------------------------------------------------------------- */
 /*  DTOs                                                                       */
 /* -------------------------------------------------------------------------- */
@@ -126,6 +166,21 @@ export interface CreateTrainingModuleDTO {
 
 export type UpdateTrainingModuleDTO = Partial<CreateTrainingModuleDTO>;
 
+export interface CreateCheckInTokenDTO {
+  /** Validade em segundos (30 a 3600). Padrão da API: 120. */
+  ttlSeconds?: number;
+}
+
+export interface CreateAttendanceDTO {
+  enrollmentId: string;
+  trainingSessionId: string;
+  isPresent: boolean;
+}
+
+export interface UpdateAttendanceDTO {
+  isPresent: boolean;
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Contexto                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -141,6 +196,7 @@ export interface FetchFormationOptions {
 export interface FormationsContextData {
   // Estado
   formations: TrainingTrackListItem[];
+  attendances: SessionAttendance[];
   meta: PaginationMeta | null;
   currentFormation: TrainingTrackDetails | null;
   trainers: TrainingTrackTrainer[];
@@ -165,6 +221,26 @@ export interface FormationsContextData {
   ) => Promise<TrainingTrack>;
 
   deleteFormation: (id: string) => Promise<void>;
+
+  // Frequência / check-in (admin)
+  createCheckInToken: (
+    sessionId: string,
+    data?: CreateCheckInTokenDTO,
+  ) => Promise<CheckInToken>;
+
+  revokeCheckInTokens: (sessionId: string) => Promise<{ revoked: number }>;
+
+  fetchSessionAttendances: (sessionId: string) => Promise<void>;
+
+  createAttendance: (data: CreateAttendanceDTO) => Promise<Attendance>;
+
+  updateAttendance: (
+    attendanceId: string,
+    data: UpdateAttendanceDTO,
+  ) => Promise<Attendance>;
+
+  // Check-in do aluno (via QR Code)
+  checkIn: (token: string) => Promise<CheckInResult>;
 
   // Formadores
   fetchTrainers: (formationId: string) => Promise<void>;

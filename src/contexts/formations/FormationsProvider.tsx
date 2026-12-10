@@ -16,6 +16,13 @@ import type {
   UpdateTrainingModuleDTO,
   TrainingTrackTrainer,
   AddTrainingTrackTrainerDTO,
+  SessionAttendance,
+  CheckInResult,
+  UpdateAttendanceDTO,
+  Attendance,
+  CheckInToken,
+  CreateCheckInTokenDTO,
+  CreateAttendanceDTO,
 } from "./types";
 import type { TrainingModuleFormPropsData } from "../../schemas/training-module.schema";
 
@@ -112,6 +119,7 @@ interface FormationsProviderProps {
 export function FormationsProvider({ children }: FormationsProviderProps) {
   // State
   const [formations, setFormations] = useState<TrainingTrackListItem[]>([]);
+  const [attendances, setAttendances] = useState<SessionAttendance[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [trainers, setTrainers] = useState<TrainingTrackTrainer[]>([]);
 
@@ -433,6 +441,173 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
   );
 
   // ------------------------------------------------------------------------
+  // Attendances
+  // ------------------------------------------------------------------------
+  // POST /training-sessions/:id/check-in-tokens  (ADMIN)
+  // Gera token + QR Code. Chame de novo para rotacionar o QR.
+  const createCheckInToken = useCallback(
+    async (
+      sessionId: string,
+      data?: CreateCheckInTokenDTO,
+    ): Promise<CheckInToken> => {
+      setIsSubmitting(true);
+      setError(null);
+
+      try {
+        return await request<CheckInToken>(
+          `/training-sessions/${sessionId}/check-in-tokens`,
+          { method: "POST", body: data ?? {} },
+        );
+      } catch (err) {
+        const message = getErrorMessage(
+          err,
+          "Não foi possível gerar o QR Code da frequência.",
+        );
+
+        setError(message);
+        throw err;
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [],
+  );
+
+  // DELETE /training-sessions/:id/check-in-tokens  (ADMIN)
+  // Encerra a chamada: revoga todos os tokens ativos do encontro.
+  const revokeCheckInTokens = useCallback(
+    async (sessionId: string): Promise<{ revoked: number }> => {
+      setIsSubmitting(true);
+      setError(null);
+
+      try {
+        return await request<{ revoked: number }>(
+          `/training-sessions/${sessionId}/check-in-tokens`,
+          { method: "DELETE" },
+        );
+      } catch (err) {
+        const message = getErrorMessage(
+          err,
+          "Não foi possível encerrar a chamada.",
+        );
+
+        setError(message);
+        throw err;
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [],
+  );
+
+  // GET /training-sessions/:id/attendances  (ADMIN)
+  const fetchSessionAttendances = useCallback(
+    async (sessionId: string): Promise<void> => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const data = await request<SessionAttendance[]>(
+          `/training-sessions/${sessionId}/attendances`,
+        );
+
+        setAttendances(data);
+      } catch (err) {
+        const message = getErrorMessage(
+          err,
+          "Não foi possível carregar a lista de presença.",
+        );
+
+        setError(message);
+        throw err;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [],
+  );
+
+  // POST /attendances  (ADMIN) - registro manual
+  const createAttendance = useCallback(
+    async (data: CreateAttendanceDTO): Promise<Attendance> => {
+      setIsSubmitting(true);
+      setError(null);
+
+      try {
+        return await request<Attendance>("/attendances", {
+          method: "POST",
+          body: data,
+        });
+      } catch (err) {
+        const message = getErrorMessage(
+          err,
+          "Não foi possível registrar a presença.",
+        );
+
+        setError(message);
+        throw err;
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [],
+  );
+
+  // PATCH /attendances/:id  (ADMIN) - alteração manual
+  // Atualiza a lista em memória sem precisar recarregar.
+  const updateAttendance = useCallback(
+    async (
+      attendanceId: string,
+      data: UpdateAttendanceDTO,
+    ): Promise<Attendance> => {
+      setIsSubmitting(true);
+      setError(null);
+
+      try {
+        const updated = await request<Attendance>(
+          `/attendances/${attendanceId}`,
+          { method: "PATCH", body: data },
+        );
+
+        setAttendances((prev) =>
+          prev.map((item) =>
+            item.id === attendanceId ? { ...item, ...updated } : item,
+          ),
+        );
+
+        return updated;
+      } catch (err) {
+        const message = getErrorMessage(
+          err,
+          "Não foi possível atualizar a presença.",
+        );
+
+        setError(message);
+        throw err;
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [],
+  );
+
+  // POST /attendances/check-in  (aluno logado)
+  // Não mexe no `error` global: a página /check-in mostra o erro por conta própria
+  // (token expirado, não matriculado etc.), então só relança.
+  const checkIn = useCallback(async (token: string): Promise<CheckInResult> => {
+    setIsSubmitting(true);
+
+    try {
+      return await request<CheckInResult>("/attendances/check-in", {
+        method: "POST",
+        body: { token },
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, []);
+
+  // ------------------------------------------------------------------------
   // Trainers
   // ------------------------------------------------------------------------
 
@@ -555,6 +730,15 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
         createModule,
         updateModule,
         deleteModule,
+
+        // Attendances
+        attendances,
+        fetchSessionAttendances,
+        createAttendance,
+        updateAttendance,
+        createCheckInToken,
+        revokeCheckInTokens,
+        checkIn,
 
         //trainers
         trainers,
