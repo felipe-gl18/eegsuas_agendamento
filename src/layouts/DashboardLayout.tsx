@@ -5,6 +5,9 @@ import {
   ClipboardList,
   UserRound,
   Users,
+  BuildingComplex,
+  School,
+  HomeIcon,
 } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "../components/ui/avatar";
@@ -34,24 +37,46 @@ const ACCOUNT_PATH = "/dashboard/account";
 
 const NAVIGATION = [
   {
+    label: "Home",
+    to: "dashboard",
+    icon: HomeIcon,
+    isAdminOnly: false,
+  },
+  {
     label: "Formações",
     to: "/dashboard/training-tracks",
     icon: GraduationCap,
+    isAdminOnly: false,
   },
   {
     label: "Usuários",
     to: "/dashboard/users",
     icon: Users,
+    isAdminOnly: false,
   },
   {
     label: "Agendamento",
     to: "/dashboard/schedule",
     icon: CalendarDays,
+    isAdminOnly: false,
   },
   {
     label: "Solicitações",
     to: "/dashboard/solicitations",
     icon: ClipboardList,
+    isAdminOnly: false,
+  },
+  {
+    label: "Unidades",
+    to: "/dashboard/unities",
+    icon: BuildingComplex,
+    isAdminOnly: true,
+  },
+  {
+    label: "Universidades",
+    to: "/dashboard/universities",
+    icon: School,
+    isAdminOnly: true,
   },
 ];
 
@@ -59,12 +84,14 @@ const isActivePath = (pathname: string, to: string) =>
   pathname === to || pathname.startsWith(`${to}/`);
 
 function DashboardSidebar() {
-  const { user } = useAuthentication();
+  const { user, isAdmin } = useAuthentication();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { setOpenMobile } = useSidebar();
 
   const initial = user?.name?.trim().charAt(0).toUpperCase() || "?";
+
+  const items = NAVIGATION.filter((item) => !item.isAdminOnly || isAdmin);
 
   function go(to: string) {
     navigate(to);
@@ -101,7 +128,7 @@ function DashboardSidebar() {
 
           <SidebarGroupContent>
             <SidebarMenu className="gap-1.5">
-              {NAVIGATION.map(({ label, to, icon: Icon }) => {
+              {items.map(({ label, to, icon: Icon }) => {
                 const active = isActivePath(pathname, to);
 
                 return (
