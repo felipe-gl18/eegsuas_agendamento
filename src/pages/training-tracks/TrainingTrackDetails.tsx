@@ -16,7 +16,6 @@ import CreateAnnouncementDialog from "./CreateAnnouncementDialog";
 import AnnouncementSheet from "./AnnouncementSheet";
 import AddTrainerDialog from "./AddTrainerDialog";
 import TrainersSheet from "./TrainerSheet";
-import TrainingTracksImport from "./TrainingTracksImport";
 
 export default function TrainingTrackDetails() {
   const { id } = useParams<{ id: string }>();

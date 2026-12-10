@@ -43,6 +43,7 @@ import {
 } from "../../components/ui/select";
 import type { TrainingModule } from "../../contexts/formations/types";
 import DeleteTrainingSession from "./DeleteTrainingSession";
+import { SessionAttendancePanel } from "../training-tracks/SessionAttendancePanel";
 
 const START_HOUR = 7;
 const END_HOUR = 21;
@@ -143,6 +144,16 @@ export default function Schedule() {
   const previousWeek = () => setCurrentWeek((prev) => subWeeks(prev, 1));
   const nextWeek = () => setCurrentWeek((prev) => addWeeks(prev, 1));
   const goToToday = () => setCurrentWeek(new Date());
+
+  // Abre o painel de frequência do encontro clicado
+  const handleSessionClick = (sessionId: string) => {
+    setModal({ type: "details", sessionId });
+  };
+
+  const detailsSession =
+    modal?.type === "details"
+      ? sessions.find((session) => session.id === modal.sessionId)
+      : undefined;
 
   const handleFormationChange = async (formationId: string) => {
     setSelectedFormationId(formationId);
@@ -412,6 +423,41 @@ export default function Schedule() {
           </div>
         </div>
       </div>
+
+      {/* Dialog de detalhes do encontro: chamada por QR Code e frequência */}
+      <Dialog
+        open={modal?.type === "details"}
+        onOpenChange={(open) => {
+          if (!open) setModal(null);
+        }}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl">
+          <DialogHeader>
+            <DialogTitle>
+              {detailsSession?.trainingModule?.name ?? "Encontro"}
+            </DialogTitle>
+            <DialogDescription>
+              {detailsSession
+                ? `${format(
+                    new Date(detailsSession.startDate),
+                    "EEEE, dd 'de' MMMM",
+                    { locale: ptBR },
+                  )} · ${formatTime(
+                    new Date(detailsSession.startDate),
+                  )} – ${formatTime(new Date(detailsSession.endDate))}`
+                : "Chamada e frequência do encontro."}
+            </DialogDescription>
+          </DialogHeader>
+
+          {/* key reinicia timers e lista ao trocar de encontro */}
+          {modal?.type === "details" && (
+            <SessionAttendancePanel
+              key={modal.sessionId}
+              sessionId={modal.sessionId}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Dialog de criação de agendamento */}
       <Dialog

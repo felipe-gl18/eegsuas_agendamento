@@ -159,7 +159,7 @@ export default function CreateAdminDialog({
       <DialogTrigger>
         <Button>
           <UserPlusIcon />
-          Criar usuário
+          Criar administrador
         </Button>
       </DialogTrigger>
 

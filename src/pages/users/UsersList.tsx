@@ -85,7 +85,7 @@ export default function UsersList() {
       limit: PAGE_SIZE,
       search,
       ...(role !== "ALL"
-        ? { role: role as "ADMIN" | "TRAINER" | "PARTICIPANT" | "CONSULTANT" }
+        ? { role: role as "ADMIN" | "SUPER_ADMIN" | "USER" }
         : {}),
     }).catch(() => {
       // Error is already handled by the context.
@@ -98,7 +98,7 @@ export default function UsersList() {
       limit: PAGE_SIZE,
       search,
       ...(role !== "ALL"
-        ? { role: role as "ADMIN" | "TRAINER" | "PARTICIPANT" | "CONSULTANT" }
+        ? { role: role as "ADMIN" | "SUPER_ADMIN" | "USER" }
         : {}),
     }).catch(() => {});
   };
