@@ -14,11 +14,23 @@ import Users from "../pages/users/Users";
 import UserDetails from "../pages/users/UserDetails";
 import Schedule from "../pages/schedule/Schedule";
 import Solicitations from "../pages/solicitations/Solicitations";
+import Unities from "../pages/unities/Unities";
+import UnityDetails from "../pages/unities/UnityDetails";
+import Universities from "../pages/universities/Universities";
+import UniversityDetails from "../pages/universities/UniversitiesDetails";
+import UniversityRegistration from "../pages/university-registration/UniversityRegistration";
+import { AccountPage } from "../pages/account/Account";
+import { Dashboard } from "../pages/dashboard/Dashboard";
+import { RoleRoute } from "./RoleRoute";
 
 export const router = createBrowserRouter([
   {
     element: <Solicitation />,
     path: "/solicitation",
+  },
+  {
+    path: "cadastro-universidade",
+    element: <UniversityRegistration />,
   },
   {
     element: <AuthLayout />,
@@ -47,22 +59,30 @@ export const router = createBrowserRouter([
       {
         element: <DashboardLayout />,
         children: [
-          { path: "/dashboard", element: <div>Dashboard</div> },
+          { path: "/dashboard", element: <Dashboard /> },
           { path: "/dashboard/training-tracks", element: <TrainingTracks /> },
           {
             path: "/dashboard/training-tracks/:id",
             element: <TrainingTrackDetails />,
           },
-          {
-            path: "/dashboard/users",
-            element: <Users />,
-          },
-          {
-            path: "/dashboard/users/:id",
-            element: <UserDetails />,
-          },
+          { path: "/dashboard/users", element: <Users /> },
+          { path: "/dashboard/users/:id", element: <UserDetails /> },
           { path: "/dashboard/schedule", element: <Schedule /> },
           { path: "/dashboard/solicitations", element: <Solicitations /> },
+          { path: "/dashboard/account", element: <AccountPage /> },
+
+          {
+            element: <RoleRoute allow={["ADMIN"]} />, // SUPER_ADMIN passes automatically
+            children: [
+              { path: "/dashboard/unities", element: <Unities /> },
+              { path: "/dashboard/unities/:id", element: <UnityDetails /> },
+              { path: "/dashboard/universities", element: <Universities /> },
+              {
+                path: "/dashboard/universities/:id",
+                element: <UniversityDetails />,
+              },
+            ],
+          },
         ],
       },
     ],
