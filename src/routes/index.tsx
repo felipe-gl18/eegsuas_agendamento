@@ -22,6 +22,7 @@ import UniversityRegistration from "../pages/university-registration/UniversityR
 import { AccountPage } from "../pages/account/Account";
 import { Dashboard } from "../pages/dashboard/Dashboard";
 import { RoleRoute } from "./RoleRoute";
+import TalentBank from "../pages/talent-bank/TalentBank";
 
 export const router = createBrowserRouter([
   {
@@ -70,7 +71,8 @@ export const router = createBrowserRouter([
           { path: "/dashboard/schedule", element: <Schedule /> },
           { path: "/dashboard/solicitations", element: <Solicitations /> },
           { path: "/dashboard/account", element: <AccountPage /> },
-
+          { path: "/dashboard/account", element: <AccountPage /> },
+          { path: "/dashboard/talent-bank", element: <TalentBank /> },
           {
             element: <RoleRoute allow={["ADMIN"]} />, // SUPER_ADMIN passes automatically
             children: [

@@ -8,6 +8,7 @@ import {
   BuildingComplex,
   School,
   HomeIcon,
+  ContactRound,
 } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "../components/ui/avatar";
@@ -76,6 +77,12 @@ const NAVIGATION = [
     label: "Universidades",
     to: "/dashboard/universities",
     icon: School,
+    isAdminOnly: true,
+  },
+  {
+    label: "Banco de Talentos",
+    to: "/dashboard/talent-bank",
+    icon: ContactRound,
     isAdminOnly: true,
   },
 ];
