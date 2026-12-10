@@ -3,19 +3,20 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 import { UsersContext } from "./UsersContext";
 
 import type {
-  User,
   UserListItem,
   UserDetails,
   Paginated,
   PaginationMeta,
   PaginationParams,
   UserEnrollment,
+  CreateAdminData,
 } from "./types";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3333";
 
 interface RequestOptions {
-  method?: "GET" | "DELETE";
+  method?: "GET" | "DELETE" | "POST";
+  body?: unknown;
 }
 
 // --------------------------------------------------------------------------
@@ -24,7 +25,7 @@ interface RequestOptions {
 
 async function request<T = void>(
   path: string,
-  { method = "GET" }: RequestOptions = {},
+  { method = "GET", body }: RequestOptions = {},
 ): Promise<T> {
   let response: Response;
 
@@ -32,6 +33,11 @@ async function request<T = void>(
     response = await fetch(`${API_URL}${path}`, {
       method,
       credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new Error(
@@ -251,6 +257,40 @@ export function UsersProvider({ children }: UsersProviderProps) {
     [fetchUsers, meta?.page, meta?.limit, meta?.total],
   );
 
+  // POST /users/admins (somente SUPER_ADMIN)
+  const createAdmin = useCallback(
+    async (data: CreateAdminData): Promise<UserDetails> => {
+      setIsSubmitting(true);
+      setError(null);
+
+      try {
+        const created = await request<UserDetails>("/users/admins", {
+          method: "POST",
+          body: data,
+        });
+
+        // Recarrega a listagem na página atual para refletir o novo admin.
+        await fetchUsers({
+          page: meta?.page ?? 1,
+          limit: meta?.limit ?? 10,
+        });
+
+        return created;
+      } catch (err) {
+        const message = getErrorMessage(
+          err,
+          "Não foi possível criar o administrador.",
+        );
+
+        setError(message);
+        throw err;
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [fetchUsers, meta?.page, meta?.limit],
+  );
+
   // ------------------------------------------------------------------------
   // Context
   // ------------------------------------------------------------------------
@@ -274,6 +314,7 @@ export function UsersProvider({ children }: UsersProviderProps) {
         // Users
         fetchUsers,
         fetchUserById,
+        createAdmin,
         deleteUser,
 
         // Utilities

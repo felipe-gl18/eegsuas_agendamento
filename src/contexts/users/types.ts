@@ -25,7 +25,7 @@ export interface PaginationParams {
 /*  Enums                                                                      */
 /* -------------------------------------------------------------------------- */
 
-export type UserRole = "ADMIN" | "TRAINER" | "PARTICIPANT" | "CONSULTANT";
+export type UserRole = "SUPER_ADMIN" | "ADMIN" | "USER";
 
 export type UniversityStatus = "PENDING" | "VERIFIED" | "REJECTED";
 
@@ -89,6 +89,17 @@ export interface UserEnrollment {
   certificate: UserEnrollmentCertificate | null;
 }
 
+/** Create admin user  interface*/
+export interface CreateAdminData {
+  name: string;
+  email: string;
+  password: string;
+  cpf: string;
+  unityId: string;
+  occupationId: string;
+  universityId?: string | null;
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Contexto                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -112,6 +123,8 @@ export interface UsersContextData {
   fetchUsers: (params?: PaginationParams) => Promise<void>;
 
   fetchUserById: (id: string) => Promise<UserDetails>;
+
+  createAdmin: (data: CreateAdminData) => Promise<UserDetails>;
 
   deleteUser: (id: string) => Promise<void>;
 
