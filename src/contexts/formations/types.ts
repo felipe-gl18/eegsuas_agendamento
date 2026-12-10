@@ -9,13 +9,11 @@ export interface PaginationMeta {
   totalPages: number;
 }
 
-/** Formato das listas paginadas devolvidas pela API: { data, meta }. */
 export interface Paginated<T> {
   data: T[];
   meta: PaginationMeta;
 }
 
-/** Parâmetros aceitos pelas listas paginadas (?page=&limit=&search=). */
 export interface PaginationParams {
   page?: number;
   limit?: number;
@@ -26,41 +24,74 @@ export interface PaginationParams {
 /*  Entidades                                                                  */
 /* -------------------------------------------------------------------------- */
 
+export interface TrainerUser {
+  id: string;
+  name: string;
+  email: string;
+  occupation: { name: string };
+  unity: { name: string; acronym: string | null };
+}
+
+export interface TrainingTrackTrainer {
+  id: string;
+  userId: string;
+  trainingTrackId: string;
+  createdAt: string;
+  user: TrainerUser;
+}
+
 export interface TrainingSession {
   id: string;
   trainingModuleId: string;
-  date: string;
+  startDate: string;
+  endDate: string;
   createdAt: string;
   updatedAt: string;
 }
 
+/** Compatível com o model TrainingModule do Prisma. */
 export interface TrainingModule {
   id: string;
   trainingTrackId: string;
   name: string;
-  description: string | null;
   order: number;
+  workloadHours: number;
+  competencies: string[];
   createdAt: string;
   updatedAt: string;
   sessions?: TrainingSession[];
 }
 
-/** Campos básicos da formação (o que create e update devolvem). */
+/** Campos básicos da formação. */
 export interface TrainingTrack {
   id: string;
+  axisId: string;
   name: string;
   description: string;
   workloadHours: number;
+  status: TrainingTrackStatus;
   createdAt: string;
   updatedAt: string;
+  axis?: TrainingAxis;
 }
 
-/** Item da lista (GET /training-tracks): traz só a contagem de módulos. */
+export type TrainingTrackStatus = "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED";
+
+/** Eixo de formação. */
+export interface TrainingAxis {
+  id: string;
+  name: string;
+  order: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface TrainingTrackListItem extends TrainingTrack {
-  _count: { modules: number };
+  _count: {
+    modules: number;
+  };
 }
 
-/** Detalhe (GET /training-tracks/:id): traz os módulos, já em ordem. */
 export interface TrainingTrackDetails extends TrainingTrack {
   modules: TrainingModule[];
 }
@@ -69,7 +100,12 @@ export interface TrainingTrackDetails extends TrainingTrack {
 /*  DTOs                                                                       */
 /* -------------------------------------------------------------------------- */
 
+export interface AddTrainingTrackTrainerDTO {
+  userId: string;
+}
+
 export interface CreateTrainingTrackDTO {
+  axisId: string;
   name: string;
   description: string;
   workloadHours: number;
@@ -77,10 +113,14 @@ export interface CreateTrainingTrackDTO {
 
 export type UpdateTrainingTrackDTO = Partial<CreateTrainingTrackDTO>;
 
+/**
+ * Compatível com CreateTrainingModuleDto do NestJS.
+ * A API aceita competencies opcionalmente e assume [] quando omitido.
+ */
 export interface CreateTrainingModuleDTO {
   name: string;
-  description?: string | null;
-  /** Opcional: sem ela, o módulo vai para o final. Com ela, entra nessa posição. */
+  workloadHours: number;
+  competencies?: string[];
   order?: number;
 }
 
@@ -92,8 +132,8 @@ export type UpdateTrainingModuleDTO = Partial<CreateTrainingModuleDTO>;
 
 export interface FetchFormationOptions {
   /**
-   * Recarrega os dados sem ligar o `isLoading` (a tela não pisca).
-   * Útil depois de criar, editar ou excluir um módulo.
+   * Recarrega os dados sem ativar o loading principal.
+   * Útil depois de criar, editar ou excluir módulos.
    */
   silent?: boolean;
 }
@@ -103,6 +143,7 @@ export interface FormationsContextData {
   formations: TrainingTrackListItem[];
   meta: PaginationMeta | null;
   currentFormation: TrainingTrackDetails | null;
+  trainers: TrainingTrackTrainer[];
 
   isLoading: boolean;
   isSubmitting: boolean;
@@ -125,7 +166,17 @@ export interface FormationsContextData {
 
   deleteFormation: (id: string) => Promise<void>;
 
-  // Módulos (as rotas da API ficam abaixo da formação, por isso precisam do formationId)
+  // Formadores
+  fetchTrainers: (formationId: string) => Promise<void>;
+
+  addTrainer: (
+    formationId: string,
+    data: AddTrainingTrackTrainerDTO,
+  ) => Promise<TrainingTrackTrainer>;
+
+  removeTrainer: (formationId: string, userId: string) => Promise<void>;
+
+  // Módulos
   createModule: (
     formationId: string,
     data: CreateTrainingModuleDTO,

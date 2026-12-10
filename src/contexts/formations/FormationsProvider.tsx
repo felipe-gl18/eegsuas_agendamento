@@ -13,9 +13,11 @@ import type {
   FetchFormationOptions,
   CreateTrainingTrackDTO,
   UpdateTrainingTrackDTO,
-  CreateTrainingModuleDTO,
   UpdateTrainingModuleDTO,
+  TrainingTrackTrainer,
+  AddTrainingTrackTrainerDTO,
 } from "./types";
+import type { TrainingModuleFormPropsData } from "../../schemas/training-module.schema";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3333";
 
@@ -111,6 +113,7 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
   // State
   const [formations, setFormations] = useState<TrainingTrackListItem[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
+  const [trainers, setTrainers] = useState<TrainingTrackTrainer[]>([]);
 
   const [currentFormation, setCurrentFormation] =
     useState<TrainingTrackDetails | null>(null);
@@ -323,32 +326,40 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
 
   // POST /training-tracks/:formationId/modules
   const createModule = useCallback(
-    async (
-      formationId: string,
-      data: CreateTrainingModuleDTO,
-    ): Promise<TrainingModule> => {
+    async (formationId: string, dto: TrainingModuleFormPropsData) => {
       setIsSubmitting(true);
       setError(null);
 
       try {
-        const newModule = await request<TrainingModule>(
+        const payload = {
+          name: dto.name.trim(),
+          workloadHours: Number(dto.workloadHours),
+          competencies: dto.competencies ?? [],
+        };
+
+        const createdModule = await request<TrainingModule>(
           `/training-tracks/${formationId}/modules`,
           {
             method: "POST",
-            body: data,
+            body: payload,
           },
         );
 
-        await fetchFormationById(formationId, { silent: true });
+        setCurrentFormation((prev) => {
+          if (!prev || prev.id !== formationId) return prev;
 
-        return newModule;
+          return {
+            ...prev,
+            modules: [...(prev.modules ?? []), createdModule].sort(
+              (a, b) => a.order - b.order,
+            ),
+          };
+        });
+
+        return createdModule;
       } catch (err) {
-        const message = getErrorMessage(
-          err,
-          "Não foi possível criar o módulo.",
-        );
+        setError(getErrorMessage(err, "Não foi possível criar o módulo."));
 
-        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);
@@ -422,6 +433,102 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
   );
 
   // ------------------------------------------------------------------------
+  // Trainers
+  // ------------------------------------------------------------------------
+
+  // GET /training-tracks/:id/trainers
+  const fetchTrainers = useCallback(
+    async (formationId: string): Promise<void> => {
+      setError(null);
+
+      try {
+        const data = await request<TrainingTrackTrainer[]>(
+          `/training-tracks/${formationId}/trainers`,
+        );
+
+        setTrainers(data);
+      } catch (err) {
+        const message = getErrorMessage(
+          err,
+          "Não foi possível carregar os formadores.",
+        );
+
+        setError(message);
+        throw err;
+      }
+    },
+    [],
+  );
+
+  // POST /training-tracks/:id/trainers
+  const addTrainer = useCallback(
+    async (
+      formationId: string,
+      data: AddTrainingTrackTrainerDTO,
+    ): Promise<TrainingTrackTrainer> => {
+      setIsSubmitting(true);
+      setError(null);
+
+      try {
+        const created = await request<TrainingTrackTrainer>(
+          `/training-tracks/${formationId}/trainers`,
+          {
+            method: "POST",
+            body: data,
+          },
+        );
+
+        setTrainers((prev) =>
+          [...prev, created].sort((a, b) =>
+            a.user.name.localeCompare(b.user.name, "pt-BR"),
+          ),
+        );
+
+        return created;
+      } catch (err) {
+        const message = getErrorMessage(
+          err,
+          "Não foi possível adicionar o formador.",
+        );
+
+        setError(message);
+        throw err;
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [],
+  );
+
+  // DELETE /training-tracks/:id/trainers/:userId
+  const removeTrainer = useCallback(
+    async (formationId: string, userId: string): Promise<void> => {
+      setIsSubmitting(true);
+      setError(null);
+
+      try {
+        await request<void>(
+          `/training-tracks/${formationId}/trainers/${userId}`,
+          { method: "DELETE" },
+        );
+
+        setTrainers((prev) => prev.filter((t) => t.userId !== userId));
+      } catch (err) {
+        const message = getErrorMessage(
+          err,
+          "Não foi possível remover o formador.",
+        );
+
+        setError(message);
+        throw err;
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [],
+  );
+
+  // ------------------------------------------------------------------------
   // Context
   // ------------------------------------------------------------------------
 
@@ -448,6 +555,12 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
         createModule,
         updateModule,
         deleteModule,
+
+        //trainers
+        trainers,
+        fetchTrainers,
+        addTrainer,
+        removeTrainer,
 
         // Utilities
         setCurrentFormation,
