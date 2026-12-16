@@ -46,7 +46,7 @@ import {
 } from "../../components/ui/select";
 import type { TrainingModule } from "../../contexts/formations/types";
 import DeleteTrainingSession from "./DeleteTrainingSession";
-import { SessionAttendancePanel } from "../training-tracks/SessionAttendancePanel";
+import { SessionAttendancePanel } from "./SessionAttendancePanel";
 
 const START_HOUR = 7;
 const END_HOUR = 21;
@@ -454,7 +454,7 @@ export default function Schedule() {
           if (!open) setModal(null);
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-6xl">
           <DialogHeader>
             <DialogTitle>
               {detailsSession?.trainingModule?.name ?? "Encontro"}
