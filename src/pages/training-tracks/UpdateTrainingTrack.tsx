@@ -11,6 +11,7 @@ import { useFormations } from "../../contexts/formations/useFormations";
 import type { FormationFormData } from "../../schemas/formation.schema";
 import { Pencil } from "lucide-react";
 import TrainingTrackForm from "./TrainingTrackForm";
+import { useTrainingAxis } from "../../contexts/training-axis/useTrainingAxis";
 
 export default function UpdateTrainingTrack({
   formation,
@@ -18,6 +19,7 @@ export default function UpdateTrainingTrack({
   formation: FormationFormData & { id: string };
 }) {
   const [open, setOpen] = useState(false);
+  const { axes } = useTrainingAxis();
   const { updateFormation, isSubmitting, error, clearError } = useFormations();
 
   function handleOpenChange(value: boolean) {
@@ -58,7 +60,9 @@ export default function UpdateTrainingTrack({
 
           {open && (
             <TrainingTrackForm
+              axes={axes}
               defaultValues={{
+                axisId: formation.axisId,
                 name: formation.name,
                 description: formation.description,
                 workloadHours: formation.workloadHours,

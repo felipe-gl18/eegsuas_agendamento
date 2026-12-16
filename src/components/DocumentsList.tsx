@@ -9,8 +9,6 @@ export interface DocumentReturn {
 }
 
 export function DocumentsList({ documents }: { documents: DocumentReturn[] }) {
-  console.log(documents);
-
   return (
     <ul className="mt-2 max-h-72 space-y-3 overflow-y-auto pr-1 text-left">
       {documents.map((doc) => (
@@ -33,7 +31,6 @@ export function DocumentsList({ documents }: { documents: DocumentReturn[] }) {
 }
 
 export function showError(message: string, documents: DocumentReturn[] = []) {
-  console.log(message, documents);
   toast.error(message, {
     duration: 15000,
     description:

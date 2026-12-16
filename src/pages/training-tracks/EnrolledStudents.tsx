@@ -526,8 +526,6 @@ export default function EnrolledStudents({ trackId }: EnrolledStudentsProps) {
 
   const lastItem = Math.min((pageIndex + 1) * pageSize, filteredCount);
 
-  console.log(enrollments);
-
   return (
     <div className="space-y-4">
       <div className="relative max-w-sm">

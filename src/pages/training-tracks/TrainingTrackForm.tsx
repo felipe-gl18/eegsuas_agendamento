@@ -184,41 +184,6 @@ export default function TrainingTrackForm({
             </Field>
           )}
         />
-
-        {/* Carga horária */}
-        <Controller
-          name="workloadHours"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="formation-workload">
-                Carga horária (horas)
-              </FieldLabel>
-
-              <Input
-                id="formation-workload"
-                type="number"
-                min={1}
-                max={5000}
-                step={1}
-                placeholder="Ex.: 40"
-                value={field.value}
-                onChange={(event) => {
-                  const value = event.target.value;
-
-                  field.onChange(value === "" ? 0 : Number(value));
-                }}
-                onBlur={field.onBlur}
-                name={field.name}
-                ref={field.ref}
-                aria-invalid={fieldState.invalid}
-                disabled={isSubmitting}
-              />
-
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
       </FieldGroup>
 
       {/* Botões */}

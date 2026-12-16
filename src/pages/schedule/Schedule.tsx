@@ -196,11 +196,6 @@ export default function Schedule() {
     setActionError(null);
 
     try {
-      console.log({
-        startDate: formatLocalISO(modal.startDate),
-        endDate: formatLocalISO(modal.endDate),
-      });
-
       await createSession(selectedModuleId, {
         startDate: formatLocalISO(modal.startDate),
         endDate: formatLocalISO(modal.endDate),

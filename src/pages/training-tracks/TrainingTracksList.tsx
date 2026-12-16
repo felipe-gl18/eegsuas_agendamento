@@ -180,6 +180,7 @@ export default function TrainingTracksList() {
 
                 <UpdateTrainingTrack
                   formation={{
+                    axisId: formation.axisId,
                     id: formation.id,
                     name: formation.name,
                     description: formation.description,
