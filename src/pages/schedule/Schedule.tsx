@@ -10,6 +10,9 @@ import {
   setMinutes,
   getHours,
   getMinutes,
+  startOfDay,
+  addMinutes,
+  isAfter,
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
@@ -193,11 +196,15 @@ export default function Schedule() {
     setActionError(null);
 
     try {
-      await createSession(selectedModuleId, {
+      console.log({
         startDate: formatLocalISO(modal.startDate),
         endDate: formatLocalISO(modal.endDate),
       });
 
+      await createSession(selectedModuleId, {
+        startDate: formatLocalISO(modal.startDate),
+        endDate: formatLocalISO(modal.endDate),
+      });
       setModal(null);
       setSelectedFormationId("");
       setSelectedModuleId("");
@@ -210,6 +217,22 @@ export default function Schedule() {
       );
     }
   };
+
+  // Gera as opções de término: de start+30min até 23:30 do mesmo dia, de 30 em 30
+  const endTimeOptions = useMemo(() => {
+    if (modal?.type !== "create") return [];
+
+    const options: Date[] = [];
+    const dayLimit = setMinutes(setHours(startOfDay(modal.startDate), 23), 30);
+    let current = addMinutes(modal.startDate, 30);
+
+    while (!isAfter(current, dayLimit)) {
+      options.push(current);
+      current = addMinutes(current, 30);
+    }
+
+    return options;
+  }, [modal]);
 
   return (
     <div className="w-full space-y-5">
@@ -483,7 +506,6 @@ export default function Schedule() {
               className="space-y-5"
             >
               {/* Formação */}
-              {/* Formação */}
               <div className="space-y-2">
                 <label className="text-sm font-medium">Formação</label>
 
@@ -547,21 +569,68 @@ export default function Schedule() {
               </div>
 
               {/* Horário */}
-              <div className="rounded-lg border border-border bg-muted/30 p-3">
+              <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-3">
                 <div className="flex items-center gap-2 text-sm">
                   <Clock3 className="h-4 w-4 text-muted-foreground" />
                   <span className="font-medium">Horário selecionado</span>
                 </div>
 
-                <p className="mt-2 text-sm capitalize text-muted-foreground">
+                <p className="text-sm capitalize text-muted-foreground">
                   {format(modal.startDate, "EEEE, dd 'de' MMMM", {
                     locale: ptBR,
                   })}
                 </p>
 
-                <p className="text-sm font-semibold">
-                  {formatTime(modal.startDate)} – {formatTime(modal.endDate)}
-                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  {/* Início (somente leitura) */}
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">
+                      Início
+                    </label>
+                    <div className="flex h-9 items-center rounded-md border border-border bg-background px-3 text-sm font-semibold">
+                      {formatTime(modal.startDate)}
+                    </div>
+                  </div>
+
+                  {/* Término (editável) */}
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">
+                      Término
+                    </label>
+                    <Select
+                      value={modal.endDate ? modal.endDate.toISOString() : ""}
+                      onValueChange={(value) => {
+                        if (!value) return;
+                        setModal((previousModal) => {
+                          if (previousModal?.type !== "create")
+                            return previousModal;
+
+                          return {
+                            ...previousModal,
+                            endDate: new Date(value),
+                          };
+                        });
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione">
+                          {modal.endDate ? formatTime(modal.endDate) : null}
+                        </SelectValue>
+                      </SelectTrigger>
+
+                      <SelectContent className="max-h-60">
+                        {endTimeOptions.map((option) => (
+                          <SelectItem
+                            key={option.toISOString()}
+                            value={option.toISOString()}
+                          >
+                            {formatTime(option)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
               </div>
 
               {/* Erro */}
