@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { UserRoundIcon } from "lucide-react";
 
 import { getInitials } from "./talentBankUtils";
 
@@ -13,24 +14,34 @@ export default function TalentAvatar({
   photoUrl,
   className = "size-12",
 }: TalentAvatarProps) {
-  // Se a URL assinada expirar, cai para as iniciais em vez de mostrar imagem quebrada.
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
 
   const showPhoto = photoUrl && failedUrl !== photoUrl;
+  const isLoading = showPhoto && loadedUrl !== photoUrl;
 
   return (
     <div
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#514949]/10 text-sm font-semibold text-[#514949] ${className}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#514949]/10 text-sm font-semibold text-[#514949] ${className}`}
     >
       {showPhoto ? (
-        <img
-          src={photoUrl}
-          alt={`Foto de ${name}`}
-          className="size-full object-cover"
-          onError={() => setFailedUrl(photoUrl)}
-        />
+        <>
+          {isLoading && (
+            <UserRoundIcon className="absolute size-1/2 text-[#514949]/60" />
+          )}
+
+          <img
+            src={photoUrl}
+            alt={`Foto de ${name}`}
+            className={`size-full object-cover ${
+              isLoading ? "invisible" : "visible"
+            }`}
+            onLoad={() => setLoadedUrl(photoUrl)}
+            onError={() => setFailedUrl(photoUrl)}
+          />
+        </>
       ) : (
-        getInitials(name)
+        <UserRoundIcon className="size-1/2 text-[#514949]/60" />
       )}
     </div>
   );
