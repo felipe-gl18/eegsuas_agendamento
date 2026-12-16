@@ -2,7 +2,7 @@
 /*  Entidades                                                                  */
 /* -------------------------------------------------------------------------- */
 
-export type UserRole = "ADMIN" | "USER";
+export type UserRole = "SUPER_ADMIN" | "ADMIN" | "USER";
 
 /** Resposta de GET /account (e PATCH /account). */
 export interface AccountProfile {

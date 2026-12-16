@@ -9,6 +9,11 @@ import {
 import type { AccountProfile, UserRole } from "../../contexts/account/types";
 
 const ROLE_INFO: Record<UserRole, { label: string; description: string }> = {
+  SUPER_ADMIN: {
+    label: "Super Admnistrador",
+    description:
+      "Gerencia trilhas de formação, formadores, universidades e convites. Além de gerenciar administradores",
+  },
   ADMIN: {
     label: "Administrador",
     description:
@@ -27,7 +32,6 @@ interface RolesSectionProps {
 
 export function RolesSection({ profile }: RolesSectionProps) {
   const role = ROLE_INFO[profile.role];
-
   return (
     <div className="space-y-6">
       <Card>
@@ -35,7 +39,7 @@ export function RolesSection({ profile }: RolesSectionProps) {
           <CardTitle>Seu papel</CardTitle>
           <CardDescription>
             O papel define o que você pode fazer na plataforma e só pode ser
-            alterado por um administrador.
+            alterado por um super administrador.
           </CardDescription>
         </CardHeader>
 
