@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { UserRoundIcon } from "lucide-react";
 
-import { getInitials } from "./talentBankUtils";
-
 interface TalentAvatarProps {
   name: string;
   photoUrl: string | null;
