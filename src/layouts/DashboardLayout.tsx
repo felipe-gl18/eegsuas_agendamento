@@ -9,6 +9,7 @@ import {
   School,
   HomeIcon,
   ContactRound,
+  LogOut,
 } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "../components/ui/avatar";
@@ -91,7 +92,7 @@ const isActivePath = (pathname: string, to: string) =>
   pathname === to || pathname.startsWith(`${to}/`);
 
 function DashboardSidebar() {
-  const { user, isAdmin } = useAuthentication();
+  const { user, isAdmin, logout } = useAuthentication();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { setOpenMobile } = useSidebar();
@@ -165,7 +166,7 @@ function DashboardSidebar() {
       </SidebarContent>
 
       {/* Rodapé */}
-      <SidebarFooter className="border-t border-white/10 p-4">
+      <SidebarFooter className="border-t border-white/10 p-4 space-y-2">
         <Button
           type="button"
           size="lg"
@@ -174,6 +175,17 @@ function DashboardSidebar() {
         >
           <UserRound className="mr-2 size-5" />
           Minha conta
+        </Button>
+
+        <Button
+          type="button"
+          size="lg"
+          variant="ghost"
+          className="h-11 w-full justify-center font-semibold text-white/80 hover:bg-red-500/10 hover:text-red-400"
+          onClick={logout}
+        >
+          <LogOut className="mr-2 size-5" />
+          Sair da conta
         </Button>
       </SidebarFooter>
     </Sidebar>
