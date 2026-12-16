@@ -1,4 +1,5 @@
 import AddTrainingTrack from "./AddTrainingTrack";
+import CreateTrainingAxis from "./CreateTrainingAxis";
 import TrainingTracksImport from "./TrainingTracksImport";
 import TrainingTracksList from "./TrainingTracksList";
 
@@ -23,6 +24,7 @@ export default function TrainingTracks() {
         </div>
 
         <AddTrainingTrack />
+        <CreateTrainingAxis />
       </div>
 
       {/* Listagem */}
