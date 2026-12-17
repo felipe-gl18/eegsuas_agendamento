@@ -14,6 +14,7 @@ import type {
   TalentSkill,
   TalentSkillInput,
 } from "./types";
+import { toast } from "sonner";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3333";
 
@@ -93,6 +94,17 @@ async function request<T = void>(
 // Helpers
 // --------------------------------------------------------------------------
 
+function handleApiError(err: unknown, fallback: string, title: string): string {
+  const message = getErrorMessage(err, fallback);
+
+  toast.error(title, {
+    description: message,
+    position: "top-center",
+  });
+
+  return message;
+}
+
 function getErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
 }
@@ -143,7 +155,11 @@ export function TalentBankProvider({ children }: TalentBankProviderProps) {
   // -------------------------------------
 
   const mutate = useCallback(
-    async (action: () => Promise<void>, fallback: string) => {
+    async (
+      action: () => Promise<void>,
+      fallback: string,
+      title: string,
+    ): Promise<boolean> => {
       setIsSaving(true);
       setError(null);
 
@@ -151,7 +167,8 @@ export function TalentBankProvider({ children }: TalentBankProviderProps) {
         await action();
         return true;
       } catch (err) {
-        setError(getErrorMessage(err, fallback));
+        const message = handleApiError(err, fallback, title);
+        setError(message);
         return false;
       } finally {
         setIsSaving(false);
@@ -187,7 +204,13 @@ export function TalentBankProvider({ children }: TalentBankProviderProps) {
         return null;
       }
 
-      setError(getErrorMessage(err, "Não foi possível carregar seu perfil."));
+      const message = handleApiError(
+        err,
+        "Não foi possível carregar seu perfil.",
+        "Erro ao carregar perfil",
+      );
+
+      setError(message);
       return null;
     } finally {
       setHasLoadedMyProfile(true);
@@ -197,34 +220,46 @@ export function TalentBankProvider({ children }: TalentBankProviderProps) {
 
   const createMyProfile = useCallback(
     (input: TalentProfileInput) =>
-      mutate(async () => {
-        const profile = await request<TalentProfile>(`${BASE_PATH}/me`, {
-          method: "POST",
-          body: input,
-        });
-        setMyProfile(profile);
-      }, "Não foi possível criar seu perfil."),
+      mutate(
+        async () => {
+          const profile = await request<TalentProfile>(`${BASE_PATH}/me`, {
+            method: "POST",
+            body: input,
+          });
+          setMyProfile(profile);
+        },
+        "Não foi possível criar seu perfil.",
+        "Erro ao criar perfil",
+      ),
     [mutate],
   );
 
   const updateMyProfile = useCallback(
     (input: TalentProfileInput) =>
-      mutate(async () => {
-        const profile = await request<TalentProfile>(`${BASE_PATH}/me`, {
-          method: "PATCH",
-          body: input,
-        });
-        setMyProfile(profile);
-      }, "Não foi possível atualizar seu perfil."),
+      mutate(
+        async () => {
+          const profile = await request<TalentProfile>(`${BASE_PATH}/me`, {
+            method: "PATCH",
+            body: input,
+          });
+          setMyProfile(profile);
+        },
+        "Não foi possível atualizar seu perfil.",
+        "Erro ao atualizar perfil",
+      ),
     [mutate],
   );
 
   const removeMyProfile = useCallback(
     () =>
-      mutate(async () => {
-        await request(`${BASE_PATH}/me`, { method: "DELETE" });
-        setMyProfile(null);
-      }, "Não foi possível remover seu perfil."),
+      mutate(
+        async () => {
+          await request(`${BASE_PATH}/me`, { method: "DELETE" });
+          setMyProfile(null);
+        },
+        "Não foi possível remover seu perfil.",
+        "Erro ao remover perfil",
+      ),
     [mutate],
   );
 
@@ -234,35 +269,43 @@ export function TalentBankProvider({ children }: TalentBankProviderProps) {
 
   const uploadMyPhoto = useCallback(
     (file: File) =>
-      mutate(async () => {
-        const formData = new FormData();
-        formData.append("photo", file); // nome do campo esperado pelo FileInterceptor
+      mutate(
+        async () => {
+          const formData = new FormData();
+          formData.append("photo", file);
 
-        const { photoUrl } = await request<{ photoUrl: string }>(
-          `${BASE_PATH}/me/photo`,
-          { method: "PUT", body: formData },
-        );
+          const { photoUrl } = await request<{ photoUrl: string }>(
+            `${BASE_PATH}/me/photo`,
+            { method: "PUT", body: formData },
+          );
 
-        patchMyProfile((profile) => ({
-          ...profile,
-          photoUrl,
-          photoMimeType: file.type,
-        }));
-      }, "Não foi possível enviar a foto."),
+          patchMyProfile((profile) => ({
+            ...profile,
+            photoUrl,
+            photoMimeType: file.type,
+          }));
+        },
+        "Não foi possível enviar a foto.",
+        "Erro ao enviar foto",
+      ),
     [mutate, patchMyProfile],
   );
 
   const removeMyPhoto = useCallback(
     () =>
-      mutate(async () => {
-        await request(`${BASE_PATH}/me/photo`, { method: "DELETE" });
+      mutate(
+        async () => {
+          await request(`${BASE_PATH}/me/photo`, { method: "DELETE" });
 
-        patchMyProfile((profile) => ({
-          ...profile,
-          photoUrl: null,
-          photoMimeType: null,
-        }));
-      }, "Não foi possível remover a foto."),
+          patchMyProfile((profile) => ({
+            ...profile,
+            photoUrl: null,
+            photoMimeType: null,
+          }));
+        },
+        "Não foi possível remover a foto.",
+        "Erro ao remover foto",
+      ),
     [mutate, patchMyProfile],
   );
 
@@ -272,50 +315,62 @@ export function TalentBankProvider({ children }: TalentBankProviderProps) {
 
   const addSkill = useCallback(
     (input: TalentSkillInput) =>
-      mutate(async () => {
-        const skill = await request<TalentSkill>(`${BASE_PATH}/me/skills`, {
-          method: "POST",
-          body: input,
-        });
+      mutate(
+        async () => {
+          const skill = await request<TalentSkill>(`${BASE_PATH}/me/skills`, {
+            method: "POST",
+            body: input,
+          });
 
-        patchMyProfile((profile) => ({
-          ...profile,
-          skills: [...profile.skills, skill],
-        }));
-      }, "Não foi possível adicionar a habilidade."),
+          patchMyProfile((profile) => ({
+            ...profile,
+            skills: [...profile.skills, skill],
+          }));
+        },
+        "Não foi possível adicionar a habilidade.",
+        "Erro ao adicionar habilidade",
+      ),
     [mutate, patchMyProfile],
   );
 
   const updateSkill = useCallback(
     (skillId: string, input: Partial<TalentSkillInput>) =>
-      mutate(async () => {
-        const skill = await request<TalentSkill>(
-          `${BASE_PATH}/me/skills/${skillId}`,
-          { method: "PATCH", body: input },
-        );
+      mutate(
+        async () => {
+          const skill = await request<TalentSkill>(
+            `${BASE_PATH}/me/skills/${skillId}`,
+            { method: "PATCH", body: input },
+          );
 
-        patchMyProfile((profile) => ({
-          ...profile,
-          skills: profile.skills.map((item) =>
-            item.id === skillId ? skill : item,
-          ),
-        }));
-      }, "Não foi possível atualizar a habilidade."),
+          patchMyProfile((profile) => ({
+            ...profile,
+            skills: profile.skills.map((item) =>
+              item.id === skillId ? skill : item,
+            ),
+          }));
+        },
+        "Não foi possível atualizar a habilidade.",
+        "Erro ao atualizar habilidade",
+      ),
     [mutate, patchMyProfile],
   );
 
   const removeSkill = useCallback(
     (skillId: string) =>
-      mutate(async () => {
-        await request(`${BASE_PATH}/me/skills/${skillId}`, {
-          method: "DELETE",
-        });
+      mutate(
+        async () => {
+          await request(`${BASE_PATH}/me/skills/${skillId}`, {
+            method: "DELETE",
+          });
 
-        patchMyProfile((profile) => ({
-          ...profile,
-          skills: profile.skills.filter((item) => item.id !== skillId),
-        }));
-      }, "Não foi possível remover a habilidade."),
+          patchMyProfile((profile) => ({
+            ...profile,
+            skills: profile.skills.filter((item) => item.id !== skillId),
+          }));
+        },
+        "Não foi possível remover a habilidade.",
+        "Erro ao remover habilidade",
+      ),
     [mutate, patchMyProfile],
   );
 
@@ -325,52 +380,64 @@ export function TalentBankProvider({ children }: TalentBankProviderProps) {
 
   const addExperience = useCallback(
     (input: TalentExperienceInput) =>
-      mutate(async () => {
-        const experience = await request<TalentExperience>(
-          `${BASE_PATH}/me/experiences`,
-          { method: "POST", body: input },
-        );
+      mutate(
+        async () => {
+          const experience = await request<TalentExperience>(
+            `${BASE_PATH}/me/experiences`,
+            { method: "POST", body: input },
+          );
 
-        patchMyProfile((profile) => ({
-          ...profile,
-          experiences: [experience, ...profile.experiences],
-        }));
-      }, "Não foi possível adicionar a experiência."),
+          patchMyProfile((profile) => ({
+            ...profile,
+            experiences: [experience, ...profile.experiences],
+          }));
+        },
+        "Não foi possível adicionar a experiência.",
+        "Erro ao adicionar experiência",
+      ),
     [mutate, patchMyProfile],
   );
 
   const updateExperience = useCallback(
     (experienceId: string, input: Partial<TalentExperienceInput>) =>
-      mutate(async () => {
-        const experience = await request<TalentExperience>(
-          `${BASE_PATH}/me/experiences/${experienceId}`,
-          { method: "PATCH", body: input },
-        );
+      mutate(
+        async () => {
+          const experience = await request<TalentExperience>(
+            `${BASE_PATH}/me/experiences/${experienceId}`,
+            { method: "PATCH", body: input },
+          );
 
-        patchMyProfile((profile) => ({
-          ...profile,
-          experiences: profile.experiences.map((item) =>
-            item.id === experienceId ? experience : item,
-          ),
-        }));
-      }, "Não foi possível atualizar a experiência."),
+          patchMyProfile((profile) => ({
+            ...profile,
+            experiences: profile.experiences.map((item) =>
+              item.id === experienceId ? experience : item,
+            ),
+          }));
+        },
+        "Não foi possível atualizar a experiência.",
+        "Erro ao atualizar experiência",
+      ),
     [mutate, patchMyProfile],
   );
 
   const removeExperience = useCallback(
     (experienceId: string) =>
-      mutate(async () => {
-        await request(`${BASE_PATH}/me/experiences/${experienceId}`, {
-          method: "DELETE",
-        });
+      mutate(
+        async () => {
+          await request(`${BASE_PATH}/me/experiences/${experienceId}`, {
+            method: "DELETE",
+          });
 
-        patchMyProfile((profile) => ({
-          ...profile,
-          experiences: profile.experiences.filter(
-            (item) => item.id !== experienceId,
-          ),
-        }));
-      }, "Não foi possível remover a experiência."),
+          patchMyProfile((profile) => ({
+            ...profile,
+            experiences: profile.experiences.filter(
+              (item) => item.id !== experienceId,
+            ),
+          }));
+        },
+        "Não foi possível remover a experiência.",
+        "Erro ao remover experiência",
+      ),
     [mutate, patchMyProfile],
   );
 
@@ -380,52 +447,64 @@ export function TalentBankProvider({ children }: TalentBankProviderProps) {
 
   const addEducation = useCallback(
     (input: TalentEducationInput) =>
-      mutate(async () => {
-        const education = await request<TalentEducation>(
-          `${BASE_PATH}/me/educations`,
-          { method: "POST", body: input },
-        );
+      mutate(
+        async () => {
+          const education = await request<TalentEducation>(
+            `${BASE_PATH}/me/educations`,
+            { method: "POST", body: input },
+          );
 
-        patchMyProfile((profile) => ({
-          ...profile,
-          educations: [education, ...profile.educations],
-        }));
-      }, "Não foi possível adicionar a formação."),
+          patchMyProfile((profile) => ({
+            ...profile,
+            educations: [education, ...profile.educations],
+          }));
+        },
+        "Não foi possível adicionar a formação.",
+        "Erro ao adicionar formação",
+      ),
     [mutate, patchMyProfile],
   );
 
   const updateEducation = useCallback(
     (educationId: string, input: Partial<TalentEducationInput>) =>
-      mutate(async () => {
-        const education = await request<TalentEducation>(
-          `${BASE_PATH}/me/educations/${educationId}`,
-          { method: "PATCH", body: input },
-        );
+      mutate(
+        async () => {
+          const education = await request<TalentEducation>(
+            `${BASE_PATH}/me/educations/${educationId}`,
+            { method: "PATCH", body: input },
+          );
 
-        patchMyProfile((profile) => ({
-          ...profile,
-          educations: profile.educations.map((item) =>
-            item.id === educationId ? education : item,
-          ),
-        }));
-      }, "Não foi possível atualizar a formação."),
+          patchMyProfile((profile) => ({
+            ...profile,
+            educations: profile.educations.map((item) =>
+              item.id === educationId ? education : item,
+            ),
+          }));
+        },
+        "Não foi possível atualizar a formação.",
+        "Erro ao atualizar formação",
+      ),
     [mutate, patchMyProfile],
   );
 
   const removeEducation = useCallback(
     (educationId: string) =>
-      mutate(async () => {
-        await request(`${BASE_PATH}/me/educations/${educationId}`, {
-          method: "DELETE",
-        });
+      mutate(
+        async () => {
+          await request(`${BASE_PATH}/me/educations/${educationId}`, {
+            method: "DELETE",
+          });
 
-        patchMyProfile((profile) => ({
-          ...profile,
-          educations: profile.educations.filter(
-            (item) => item.id !== educationId,
-          ),
-        }));
-      }, "Não foi possível remover a formação."),
+          patchMyProfile((profile) => ({
+            ...profile,
+            educations: profile.educations.filter(
+              (item) => item.id !== educationId,
+            ),
+          }));
+        },
+        "Não foi possível remover a formação.",
+        "Erro ao remover formação",
+      ),
     [mutate, patchMyProfile],
   );
 
@@ -445,7 +524,13 @@ export function TalentBankProvider({ children }: TalentBankProviderProps) {
       setProfiles(response.data);
       setMeta(response.meta);
     } catch (err) {
-      setError(getErrorMessage(err, "Não foi possível carregar os perfis."));
+      const message = handleApiError(
+        err,
+        "Não foi possível carregar os perfis.",
+        "Erro ao carregar perfis",
+      );
+
+      setError(message);
     } finally {
       setIsLoading(false);
     }
@@ -458,7 +543,13 @@ export function TalentBankProvider({ children }: TalentBankProviderProps) {
     try {
       return await request<TalentProfile>(`${BASE_PATH}/${id}`);
     } catch (err) {
-      setError(getErrorMessage(err, "Não foi possível carregar o perfil."));
+      const message = handleApiError(
+        err,
+        "Não foi possível carregar o perfil.",
+        "Erro ao carregar perfil",
+      );
+
+      setError(message);
       return null;
     } finally {
       setIsLoading(false);

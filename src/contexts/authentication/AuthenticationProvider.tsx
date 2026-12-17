@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { toast } from "sonner";
 
 import { AuthenticationContext } from "./AuthenticationContext";
 
@@ -27,8 +28,10 @@ interface RequestOptions {
   body?: unknown;
 }
 
-// Small fetch wrapper. `credentials: "include"` makes the browser send and
-// receive the HttpOnly session cookie. Tokens are never read or stored here.
+// --------------------------------------------------------------------------
+// API Request
+// --------------------------------------------------------------------------
+
 async function request<T = void>(
   path: string,
   { method = "GET", body }: RequestOptions = {},
@@ -39,8 +42,9 @@ async function request<T = void>(
     response = await fetch(`${API_URL}${path}`, {
       method,
       credentials: "include",
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers:
+        body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new Error("Could not reach the server. Check your connection.");
@@ -49,18 +53,36 @@ async function request<T = void>(
   if (!response.ok) {
     const data = await response.json().catch(() => null);
 
-    // NestJS validation errors come as an array of messages.
     const message = Array.isArray(data?.message)
       ? data.message.join(" ")
       : data?.message;
 
-    throw new Error(message ?? "Something went wrong. Please try again.");
+    throw new Error(message || "Something went wrong. Please try again.");
   }
 
   if (response.status === 204) return undefined as T;
 
   return (await response.json()) as T;
 }
+
+// --------------------------------------------------------------------------
+// Helpers
+// --------------------------------------------------------------------------
+
+function handleApiError(err: unknown, fallback: string, title: string): string {
+  const message = err instanceof Error ? err.message : fallback;
+
+  toast.error(title, {
+    description: message,
+    position: "top-center",
+  });
+
+  return message;
+}
+
+// --------------------------------------------------------------------------
+// Provider
+// --------------------------------------------------------------------------
 
 interface AuthenticationProviderProps {
   children: ReactNode;
@@ -99,8 +121,6 @@ export function AuthenticationProvider({
     setError(null);
 
     try {
-      // The backend sets the HttpOnly cookie and returns the user.
-      // Never persist the password or returned tokens.
       const loggedUser = await request<AuthUser>("/auth/login", {
         method: "POST",
         body: {
@@ -111,8 +131,11 @@ export function AuthenticationProvider({
 
       setUser(loggedUser);
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Unable to authenticate.";
+      const message = handleApiError(
+        err,
+        "Unable to authenticate.",
+        "Login failed",
+      );
 
       setError(message);
       throw err;
@@ -127,8 +150,6 @@ export function AuthenticationProvider({
     setError(null);
 
     try {
-      // The backend hashes the password and checks email/CPF uniqueness.
-      // It does not start a session: the user must log in afterwards.
       await request("/auth/register", {
         method: "POST",
         body: {
@@ -141,8 +162,11 @@ export function AuthenticationProvider({
         },
       });
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Unable to create your account.";
+      const message = handleApiError(
+        err,
+        "Unable to create your account.",
+        "Registration failed",
+      );
 
       setError(message);
       throw err;
@@ -157,12 +181,11 @@ export function AuthenticationProvider({
     setError(null);
 
     try {
-      // The backend clears the HttpOnly cookie.
       await request("/auth/logout", { method: "POST" });
 
       setUser(null);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Unable to logout.";
+      const message = handleApiError(err, "Unable to logout.", "Logout failed");
 
       setError(message);
       throw err;
@@ -177,16 +200,16 @@ export function AuthenticationProvider({
     setError(null);
 
     try {
-      // Always a generic success response: it never reveals whether an email exists.
       await request("/auth/forgot-password", {
         method: "POST",
         body: { email: data.email },
       });
     } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "Unable to request password recovery.";
+      const message = handleApiError(
+        err,
+        "Unable to request password recovery.",
+        "Password recovery failed",
+      );
 
       setError(message);
       throw err;
@@ -201,14 +224,16 @@ export function AuthenticationProvider({
     setError(null);
 
     try {
-      // The backend validates the one-time token.
       await request("/auth/reset-password", {
         method: "POST",
         body: { token: data.token, password: data.password },
       });
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Unable to reset password.";
+      const message = handleApiError(
+        err,
+        "Unable to reset password.",
+        "Password reset failed",
+      );
 
       setError(message);
       throw err;
@@ -223,14 +248,16 @@ export function AuthenticationProvider({
     setError(null);
 
     try {
-      // The backend verifies the current password.
       await request("/auth/change-password", {
         method: "PATCH",
         body: data,
       });
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Unable to change password.";
+      const message = handleApiError(
+        err,
+        "Unable to change password.",
+        "Password change failed",
+      );
 
       setError(message);
       throw err;
@@ -261,8 +288,11 @@ export function AuthenticationProvider({
         };
       });
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Unable to update profile.";
+      const message = handleApiError(
+        err,
+        "Unable to update profile.",
+        "Profile update failed",
+      );
 
       setError(message);
       throw err;
@@ -271,7 +301,7 @@ export function AuthenticationProvider({
     }
   }, []);
 
-  // Loads the options for the registration selects (public endpoints).
+  // Loads registration options.
   const fetchRegistrationOptions = useCallback(async () => {
     setIsLoadingOptions(true);
     setError(null);
@@ -285,10 +315,11 @@ export function AuthenticationProvider({
       setUnities(unitiesData);
       setOccupations(occupationsData);
     } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "Unable to load the registration options.";
+      const message = handleApiError(
+        err,
+        "Unable to load the registration options.",
+        "Error loading registration options",
+      );
 
       setError(message);
       throw err;
@@ -296,6 +327,10 @@ export function AuthenticationProvider({
       setIsLoadingOptions(false);
     }
   }, []);
+
+  // ------------------------------------------------------------------------
+  // Utilities
+  // ------------------------------------------------------------------------
 
   const clearError = useCallback(() => {
     setError(null);
@@ -305,6 +340,10 @@ export function AuthenticationProvider({
   useEffect(() => {
     void refreshSession();
   }, [refreshSession]);
+
+  // ------------------------------------------------------------------------
+  // Context value
+  // ------------------------------------------------------------------------
 
   const value = useMemo(
     () => ({

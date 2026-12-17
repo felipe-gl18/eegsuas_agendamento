@@ -15,6 +15,7 @@ import type {
   UniversityRepresentative,
   UpdateUniversityStatusDTO,
 } from "./types";
+import { toast } from "sonner";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3333";
 
@@ -83,6 +84,17 @@ async function request<T = void>(
 // --------------------------------------------------------------------------
 // Helpers
 // --------------------------------------------------------------------------
+
+function handleApiError(err: unknown, fallback: string, title: string): string {
+  const message = getErrorMessage(err, fallback);
+
+  toast.error(title, {
+    description: message,
+    position: "top-center",
+  });
+
+  return message;
+}
 
 function getErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
@@ -159,10 +171,13 @@ export function UniversityProvider({ children }: UniversityProviderProps) {
     } catch (err) {
       if (requestId !== lastUniversitiesRequest.current) return;
 
-      setError(
-        getErrorMessage(err, "Não foi possível carregar as universidades."),
+      const message = handleApiError(
+        err,
+        "Não foi possível carregar as universidades.",
+        "Erro ao carregar universidades",
       );
 
+      setError(message);
       throw err;
     } finally {
       if (requestId === lastUniversitiesRequest.current) {
@@ -191,9 +206,13 @@ export function UniversityProvider({ children }: UniversityProviderProps) {
         return data;
       } catch (err) {
         if (requestId === lastUniversityRequest.current) {
-          setError(
-            getErrorMessage(err, "Não foi possível carregar a universidade."),
+          const message = handleApiError(
+            err,
+            "Não foi possível carregar a universidade.",
+            "Erro ao carregar universidade",
           );
+
+          setError(message);
         }
 
         throw err;
@@ -228,8 +247,13 @@ export function UniversityProvider({ children }: UniversityProviderProps) {
     } catch (err) {
       if (requestId !== lastInvitationsRequest.current) return;
 
-      setError(getErrorMessage(err, "Não foi possível carregar os convites."));
+      const message = handleApiError(
+        err,
+        "Não foi possível carregar os convites.",
+        "Erro ao carregar convites",
+      );
 
+      setError(message);
       throw err;
     } finally {
       if (requestId === lastInvitationsRequest.current) {
@@ -279,11 +303,17 @@ export function UniversityProvider({ children }: UniversityProviderProps) {
           ),
         ]);
 
-        // `created.link` deve ser exibido/copiado agora: não é possível recuperá-lo depois.
+        // `created.link` deve ser exibido/copiar agora:
+        // não é possível recuperá-lo depois.
         return created;
       } catch (err) {
-        setError(getErrorMessage(err, "Não foi possível gerar o convite."));
+        const message = handleApiError(
+          err,
+          "Não foi possível gerar o convite.",
+          "Erro ao gerar convite",
+        );
 
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);
@@ -314,8 +344,13 @@ export function UniversityProvider({ children }: UniversityProviderProps) {
           ),
         );
       } catch (err) {
-        setError(getErrorMessage(err, "Não foi possível revogar o convite."));
+        const message = handleApiError(
+          err,
+          "Não foi possível revogar o convite.",
+          "Erro ao revogar convite",
+        );
 
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);
@@ -332,9 +367,19 @@ export function UniversityProvider({ children }: UniversityProviderProps) {
   // Não mexe no estado global: a página pública controla o próprio loading.
   const validateInvitation = useCallback(
     async (token: string): Promise<InvitationValidation> => {
-      return request<InvitationValidation>(
-        `/universities/invitations/validate?token=${encodeURIComponent(token)}`,
-      );
+      try {
+        return await request<InvitationValidation>(
+          `/universities/invitations/validate?token=${encodeURIComponent(token)}`,
+        );
+      } catch (err) {
+        handleApiError(
+          err,
+          "Não foi possível validar o convite.",
+          "Erro ao validar convite",
+        );
+
+        throw err;
+      }
     },
     [],
   );
@@ -361,8 +406,13 @@ export function UniversityProvider({ children }: UniversityProviderProps) {
           body: formData,
         });
       } catch (err) {
-        setError(getErrorMessage(err, "Não foi possível concluir o cadastro."));
+        const message = handleApiError(
+          err,
+          "Não foi possível concluir o cadastro.",
+          "Erro ao cadastrar universidade",
+        );
 
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);
@@ -400,10 +450,13 @@ export function UniversityProvider({ children }: UniversityProviderProps) {
       } catch (err) {
         if (requestId !== lastRepresentativesRequest.current) return;
 
-        setError(
-          getErrorMessage(err, "Não foi possível carregar os representantes."),
+        const message = handleApiError(
+          err,
+          "Não foi possível carregar os representantes.",
+          "Erro ao carregar representantes",
         );
 
+        setError(message);
         throw err;
       } finally {
         if (requestId === lastRepresentativesRequest.current) {
@@ -439,10 +492,13 @@ export function UniversityProvider({ children }: UniversityProviderProps) {
 
         return created;
       } catch (err) {
-        setError(
-          getErrorMessage(err, "Não foi possível adicionar o representante."),
+        const message = handleApiError(
+          err,
+          "Não foi possível adicionar o representante.",
+          "Erro ao adicionar representante",
         );
 
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);
@@ -472,10 +528,13 @@ export function UniversityProvider({ children }: UniversityProviderProps) {
           );
         }
       } catch (err) {
-        setError(
-          getErrorMessage(err, "Não foi possível remover o representante."),
+        const message = handleApiError(
+          err,
+          "Não foi possível remover o representante.",
+          "Erro ao remover representante",
         );
 
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);
@@ -522,13 +581,13 @@ export function UniversityProvider({ children }: UniversityProviderProps) {
 
         return updated;
       } catch (err) {
-        setError(
-          getErrorMessage(
-            err,
-            "Não foi possível atualizar o status da universidade.",
-          ),
+        const message = handleApiError(
+          err,
+          "Não foi possível atualizar o status da universidade.",
+          "Erro ao atualizar status",
         );
 
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);

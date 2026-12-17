@@ -9,6 +9,7 @@ import type {
   TrainingTracksImportContextData,
   TrainingTracksImportListItem,
 } from "./types";
+import { toast } from "sonner";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3333";
 
@@ -79,6 +80,17 @@ async function request<T = void>(
 // --------------------------------------------------------------------------
 // Helpers
 // --------------------------------------------------------------------------
+
+function handleApiError(err: unknown, fallback: string, title: string): string {
+  const message = getErrorMessage(err, fallback);
+
+  toast.error(title, {
+    description: message,
+    position: "top-center",
+  });
+
+  return message;
+}
 
 function getErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
@@ -167,10 +179,13 @@ export function TrainingTracksImportProvider({
       } catch (err) {
         if (requestId !== lastListRequest.current) return;
 
-        setError(
-          getErrorMessage(err, "Não foi possível carregar as importações."),
+        const message = handleApiError(
+          err,
+          "Não foi possível carregar as importações.",
+          "Erro ao carregar importações",
         );
 
+        setError(message);
         throw err;
       } finally {
         if (requestId === lastListRequest.current) {
@@ -199,9 +214,13 @@ export function TrainingTracksImportProvider({
         return data;
       } catch (err) {
         if (requestId === lastDetailsRequest.current) {
-          setError(
-            getErrorMessage(err, "Não foi possível carregar a importação."),
+          const message = handleApiError(
+            err,
+            "Não foi possível carregar a importação.",
+            "Erro ao carregar importação",
           );
+
+          setError(message);
         }
 
         throw err;
@@ -224,8 +243,6 @@ export function TrainingTracksImportProvider({
         const formData = new FormData();
         formData.append("file", file);
 
-        // Planilha com problemas não gera erro HTTP: volta com status INVALID
-        // e a lista de erros em `errors`.
         const created = await request<TrainingTracksImport>(BASE_PATH, {
           method: "POST",
           body: formData,
@@ -236,8 +253,13 @@ export function TrainingTracksImportProvider({
 
         return created;
       } catch (err) {
-        setError(getErrorMessage(err, "Não foi possível enviar a planilha."));
+        const message = handleApiError(
+          err,
+          "Não foi possível enviar a planilha.",
+          "Erro ao enviar planilha",
+        );
 
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);
@@ -265,10 +287,13 @@ export function TrainingTracksImportProvider({
 
         return confirmed;
       } catch (err) {
-        setError(
-          getErrorMessage(err, "Não foi possível confirmar a importação."),
+        const message = handleApiError(
+          err,
+          "Não foi possível confirmar a importação.",
+          "Erro ao confirmar importação",
         );
 
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);
@@ -288,8 +313,13 @@ export function TrainingTracksImportProvider({
       setImports((prev) => prev.filter((item) => item.id !== id));
       setCurrentImport((prev) => (prev?.id === id ? null : prev));
     } catch (err) {
-      setError(getErrorMessage(err, "Não foi possível excluir a importação."));
+      const message = handleApiError(
+        err,
+        "Não foi possível excluir a importação.",
+        "Erro ao excluir importação",
+      );
 
+      setError(message);
       throw err;
     } finally {
       setIsSubmitting(false);
@@ -329,8 +359,13 @@ export function TrainingTracksImportProvider({
 
       URL.revokeObjectURL(url);
     } catch (err) {
-      setError(getErrorMessage(err, "Não foi possível baixar o modelo."));
+      const message = handleApiError(
+        err,
+        "Não foi possível baixar o modelo.",
+        "Erro ao baixar modelo",
+      );
 
+      setError(message);
       throw err;
     }
   }, []);

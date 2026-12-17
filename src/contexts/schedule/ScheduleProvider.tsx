@@ -9,6 +9,7 @@ import type {
   SessionsRange,
   UpdateTrainingSessionDto,
 } from "./types";
+import { toast } from "sonner";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3333";
 
@@ -65,6 +66,17 @@ async function request<T = void>(
 /*  Helpers                                                                    */
 /* -------------------------------------------------------------------------- */
 
+function handleApiError(err: unknown, fallback: string, title: string): string {
+  const message = getErrorMessage(err, fallback);
+
+  toast.error(title, {
+    description: message,
+    position: "top-center",
+  });
+
+  return message;
+}
+
 function getErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
 }
@@ -88,6 +100,10 @@ export function ScheduleProvider({ children }: ScheduleProviderProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  /// ------------------------------------------------------------------------
+  // Sessions by module
+  // ------------------------------------------------------------------------
+
   // GET /training-modules/:moduleId/sessions
   const fetchSessions = useCallback(async (moduleId: string): Promise<void> => {
     setIsLoading(true);
@@ -100,9 +116,10 @@ export function ScheduleProvider({ children }: ScheduleProviderProps) {
 
       setSessions(data);
     } catch (err) {
-      const message = getErrorMessage(
+      const message = handleApiError(
         err,
         "Não foi possível carregar os agendamentos.",
+        "Erro ao carregar agendamentos",
       );
 
       setError(message);
@@ -111,6 +128,10 @@ export function ScheduleProvider({ children }: ScheduleProviderProps) {
       setIsLoading(false);
     }
   }, []);
+
+  // ------------------------------------------------------------------------
+  // Utilities
+  // ------------------------------------------------------------------------
 
   const clearError = useCallback(() => {
     setError(null);
@@ -142,16 +163,20 @@ export function ScheduleProvider({ children }: ScheduleProviderProps) {
           `/training-sessions?${params.toString()}`,
         );
 
-        // ignora resposta de uma semana que já não está na tela
+        // Ignora resposta de uma semana que já não está na tela.
         if (requestId !== lastRequestId.current) return;
 
         setSessions(data);
       } catch (err) {
         if (requestId !== lastRequestId.current) return;
 
-        setError(
-          getErrorMessage(err, "Não foi possível carregar os agendamentos."),
+        const message = handleApiError(
+          err,
+          "Não foi possível carregar os agendamentos.",
+          "Erro ao carregar agendamentos",
         );
+
+        setError(message);
         throw err;
       } finally {
         if (requestId === lastRequestId.current) {
@@ -177,9 +202,10 @@ export function ScheduleProvider({ children }: ScheduleProviderProps) {
 
         return data;
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível carregar o agendamento.",
+          "Erro ao carregar agendamento",
         );
 
         setError(message);
@@ -218,9 +244,10 @@ export function ScheduleProvider({ children }: ScheduleProviderProps) {
 
         return data;
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível criar o agendamento.",
+          "Erro ao criar agendamento",
         );
 
         setError(message);
@@ -266,9 +293,10 @@ export function ScheduleProvider({ children }: ScheduleProviderProps) {
 
         return data;
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível atualizar o agendamento.",
+          "Erro ao atualizar agendamento",
         );
 
         setError(message);
@@ -294,9 +322,10 @@ export function ScheduleProvider({ children }: ScheduleProviderProps) {
 
       setCurrentSession((prev) => (prev?.id === id ? null : prev));
     } catch (err) {
-      const message = getErrorMessage(
+      const message = handleApiError(
         err,
         "Não foi possível excluir o agendamento.",
+        "Erro ao excluir agendamento",
       );
 
       setError(message);

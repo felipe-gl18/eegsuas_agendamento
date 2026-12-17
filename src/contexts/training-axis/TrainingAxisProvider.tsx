@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import { TrainingAxisContext } from "./TrainingAxisContext";
 
@@ -67,6 +68,17 @@ function getErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
 }
 
+function handleApiError(err: unknown, fallback: string, title: string): string {
+  const message = getErrorMessage(err, fallback);
+
+  toast.error(title, {
+    description: message,
+    position: "top-center",
+  });
+
+  return message;
+}
+
 // --------------------------------------------------------------------------
 // Provider
 // --------------------------------------------------------------------------
@@ -120,8 +132,13 @@ export function TrainingAxisProvider({ children }: TrainingAxisProviderProps) {
     } catch (err) {
       if (requestId !== lastListRequest.current) return;
 
-      setError(getErrorMessage(err, "Não foi possível carregar os eixos."));
+      const message = handleApiError(
+        err,
+        "Não foi possível carregar os eixos.",
+        "Erro ao carregar eixos",
+      );
 
+      setError(message);
       throw err;
     } finally {
       if (requestId === lastListRequest.current) {
@@ -153,8 +170,13 @@ export function TrainingAxisProvider({ children }: TrainingAxisProviderProps) {
           throw err;
         }
 
-        setError(getErrorMessage(err, "Não foi possível carregar o eixo."));
+        const message = handleApiError(
+          err,
+          "Não foi possível carregar o eixo.",
+          "Erro ao carregar eixo",
+        );
 
+        setError(message);
         throw err;
       } finally {
         if (requestId === lastDetailsRequest.current) {
@@ -177,7 +199,6 @@ export function TrainingAxisProvider({ children }: TrainingAxisProviderProps) {
           body: dto,
         });
 
-        // Atualiza a listagem local sem precisar fazer outra requisição.
         setAxes((prev) =>
           [...prev, { ...data, _count: { trainingTracks: 0 } }].sort(
             (a, b) => a.order - b.order,
@@ -186,8 +207,13 @@ export function TrainingAxisProvider({ children }: TrainingAxisProviderProps) {
 
         return data;
       } catch (err) {
-        setError(getErrorMessage(err, "Não foi possível criar o eixo."));
+        const message = handleApiError(
+          err,
+          "Não foi possível criar o eixo.",
+          "Erro ao criar eixo",
+        );
 
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);
@@ -217,15 +243,19 @@ export function TrainingAxisProvider({ children }: TrainingAxisProviderProps) {
             .sort((a, b) => a.order - b.order),
         );
 
-        // Mantém os detalhes atualizados, caso estejam abertos.
         setCurrentAxis((prev) =>
           prev?.id === id ? { ...prev, ...data } : prev,
         );
 
         return data;
       } catch (err) {
-        setError(getErrorMessage(err, "Não foi possível atualizar o eixo."));
+        const message = handleApiError(
+          err,
+          "Não foi possível atualizar o eixo.",
+          "Erro ao atualizar eixo",
+        );
 
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);
@@ -248,8 +278,13 @@ export function TrainingAxisProvider({ children }: TrainingAxisProviderProps) {
 
       setCurrentAxis((prev) => (prev?.id === id ? null : prev));
     } catch (err) {
-      setError(getErrorMessage(err, "Não foi possível excluir o eixo."));
+      const message = handleApiError(
+        err,
+        "Não foi possível excluir o eixo.",
+        "Erro ao excluir eixo",
+      );
 
+      setError(message);
       throw err;
     } finally {
       setIsSubmitting(false);
@@ -261,7 +296,6 @@ export function TrainingAxisProvider({ children }: TrainingAxisProviderProps) {
   // ------------------------------------------------------------------------
 
   const value: TrainingAxisContextData = {
-    // State
     axes,
     currentAxis,
 
@@ -270,14 +304,12 @@ export function TrainingAxisProvider({ children }: TrainingAxisProviderProps) {
     isSubmitting,
     error,
 
-    // Training Axes
     fetchAxes,
     fetchAxisById,
     createAxis,
     updateAxis,
     deleteAxis,
 
-    // Utilities
     setCurrentAxis,
     clearError,
   };

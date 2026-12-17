@@ -10,6 +10,7 @@ import type {
   SolicitationListItem,
   SolicitationsParams,
 } from "./types";
+import { toast } from "sonner";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3333";
 
@@ -70,6 +71,17 @@ async function request<T = void>(
 // --------------------------------------------------------------------------
 // Helpers
 // --------------------------------------------------------------------------
+
+function handleApiError(err: unknown, fallback: string, title: string): string {
+  const message = getErrorMessage(err, fallback);
+
+  toast.error(title, {
+    description: message,
+    position: "top-center",
+  });
+
+  return message;
+}
 
 function getErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
@@ -133,7 +145,6 @@ export function SolicitationsProvider({
   const clearError = useCallback(() => {
     setError(null);
   }, []);
-
   // ------------------------------------------------------------------------
   // Solicitations
   // ------------------------------------------------------------------------
@@ -151,7 +162,6 @@ export function SolicitationsProvider({
           `/admin/upload-requests${buildQueryParams(params)}`,
         );
 
-        // Ignora respostas de uma consulta que já foi substituída por outra.
         if (requestId !== lastListRequest.current) return;
 
         setSolicitations(data.items);
@@ -164,9 +174,13 @@ export function SolicitationsProvider({
       } catch (err) {
         if (requestId !== lastListRequest.current) return;
 
-        setError(
-          getErrorMessage(err, "Não foi possível carregar as solicitações."),
+        const message = handleApiError(
+          err,
+          "Não foi possível carregar as solicitações.",
+          "Erro ao carregar solicitações",
         );
+
+        setError(message);
         throw err;
       } finally {
         if (requestId === lastListRequest.current) {
@@ -197,10 +211,15 @@ export function SolicitationsProvider({
         return data;
       } catch (err) {
         if (requestId === lastDetailsRequest.current) {
-          setError(
-            getErrorMessage(err, "Não foi possível carregar a solicitação."),
+          const message = handleApiError(
+            err,
+            "Não foi possível carregar a solicitação.",
+            "Erro ao carregar solicitação",
           );
+
+          setError(message);
         }
+
         throw err;
       } finally {
         if (requestId === lastDetailsRequest.current) {
@@ -239,7 +258,6 @@ export function SolicitationsProvider({
 
         setCurrentSolicitation((prev) => (prev?.id === id ? updated : prev));
 
-        // Atualiza a linha na listagem sem precisar recarregar.
         setSolicitations((prev) =>
           prev.map((item) =>
             item.id === id
@@ -254,7 +272,13 @@ export function SolicitationsProvider({
 
         return updated;
       } catch (err) {
-        setError(getErrorMessage(err, "Não foi possível registrar a decisão."));
+        const message = handleApiError(
+          err,
+          "Não foi possível registrar a decisão.",
+          "Erro ao registrar decisão",
+        );
+
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);

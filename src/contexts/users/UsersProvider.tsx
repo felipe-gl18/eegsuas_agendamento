@@ -11,6 +11,7 @@ import type {
   UserEnrollment,
   CreateAdminData,
 } from "./types";
+import { toast } from "sonner";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3333";
 
@@ -65,6 +66,17 @@ async function request<T = void>(
 // --------------------------------------------------------------------------
 // Helpers
 // --------------------------------------------------------------------------
+
+function handleApiError(err: unknown, fallback: string, title: string): string {
+  const message = getErrorMessage(err, fallback);
+
+  toast.error(title, {
+    description: message,
+    position: "top-center",
+  });
+
+  return message;
+}
 
 function getErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
@@ -142,9 +154,10 @@ export function UsersProvider({ children }: UsersProviderProps) {
         setUsers(data.data);
         setMeta(data.meta);
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível carregar os usuários.",
+          "Erro ao carregar usuários",
         );
 
         setError(message);
@@ -177,9 +190,13 @@ export function UsersProvider({ children }: UsersProviderProps) {
       } catch (err) {
         if (requestId !== lastEnrollmentsRequest.current) return;
 
-        setEnrollmentsError(
-          getErrorMessage(err, "Não foi possível carregar as formações."),
+        const message = handleApiError(
+          err,
+          "Não foi possível carregar as formações.",
+          "Erro ao carregar formações",
         );
+
+        setEnrollmentsError(message);
         throw err;
       } finally {
         if (requestId === lastEnrollmentsRequest.current) {
@@ -197,15 +214,18 @@ export function UsersProvider({ children }: UsersProviderProps) {
       setError(null);
 
       try {
-        const data = await request<UserDetails>(`/users/${id}`);
+        const data = await request<UserDetails>(
+          `/users/${encodeURIComponent(id)}`,
+        );
 
         setCurrentUser(data);
 
         return data;
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível carregar o usuário.",
+          "Erro ao carregar usuário",
         );
 
         setError(message);
@@ -224,7 +244,7 @@ export function UsersProvider({ children }: UsersProviderProps) {
       setError(null);
 
       try {
-        await request(`/users/${id}`, {
+        await request(`/users/${encodeURIComponent(id)}`, {
           method: "DELETE",
         });
 
@@ -243,9 +263,10 @@ export function UsersProvider({ children }: UsersProviderProps) {
           limit,
         });
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível excluir o usuário.",
+          "Erro ao excluir usuário",
         );
 
         setError(message);
@@ -277,9 +298,10 @@ export function UsersProvider({ children }: UsersProviderProps) {
 
         return created;
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível criar o administrador.",
+          "Erro ao criar administrador",
         );
 
         setError(message);

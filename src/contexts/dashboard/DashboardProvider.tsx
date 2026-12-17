@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import { DashboardContext } from "./DashboardContext";
 
@@ -17,9 +18,24 @@ import type {
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3333";
 
-interface DashboardProviderProps {
-  children: ReactNode;
+// --------------------------------------------------------------------------
+// Helpers
+// --------------------------------------------------------------------------
+
+function handleApiError(err: unknown, fallback: string, title: string): string {
+  const message = err instanceof Error ? err.message : fallback;
+
+  toast.error(title, {
+    description: message,
+    position: "top-center",
+  });
+
+  return message;
 }
+
+// --------------------------------------------------------------------------
+// API Request
+// --------------------------------------------------------------------------
 
 async function request<T>(path: string): Promise<T> {
   let response: Response;
@@ -42,10 +58,18 @@ async function request<T>(path: string): Promise<T> {
       ? data.message.join(" ")
       : data?.message;
 
-    throw new Error(message ?? "Não foi possível carregar os indicadores.");
+    throw new Error(message || "Não foi possível carregar os indicadores.");
   }
 
   return (await response.json()) as T;
+}
+
+// --------------------------------------------------------------------------
+// Provider
+// --------------------------------------------------------------------------
+
+interface DashboardProviderProps {
+  children: ReactNode;
 }
 
 export function DashboardProvider({ children }: DashboardProviderProps) {
@@ -168,17 +192,29 @@ export function DashboardProvider({ children }: DashboardProviderProps) {
       setUploadRequestsMetrics(results[6]);
       setAnnouncementsMetrics(results[7]);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Erro ao carregar os indicadores.",
+      const message = handleApiError(
+        err,
+        "Erro ao carregar os indicadores.",
+        "Erro ao carregar dashboard",
       );
+
+      setError(message);
     } finally {
       setIsLoading(false);
     }
   }, [fetchMetric]);
 
+  // ------------------------------------------------------------------------
+  // Utilities
+  // ------------------------------------------------------------------------
+
   const clearError = useCallback(() => {
     setError(null);
   }, []);
+
+  // ------------------------------------------------------------------------
+  // Context value
+  // ------------------------------------------------------------------------
 
   const value = useMemo<DashboardContextData>(
     () => ({

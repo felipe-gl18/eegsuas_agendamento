@@ -12,6 +12,7 @@ import type {
   UnityListItem,
   UnityMember,
 } from "./types";
+import { toast } from "sonner";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3333";
 
@@ -64,6 +65,17 @@ async function request<T = void>(
 // --------------------------------------------------------------------------
 // Helpers
 // --------------------------------------------------------------------------
+
+function handleApiError(err: unknown, fallback: string, title: string): string {
+  const message = getErrorMessage(err, fallback);
+
+  toast.error(title, {
+    description: message,
+    position: "top-center",
+  });
+
+  return message;
+}
 
 function getErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
@@ -159,7 +171,13 @@ export function UnityProvider({ children }: UnityProviderProps) {
     } catch (err) {
       if (requestId !== lastUnitiesRequest.current) return;
 
-      setError(getErrorMessage(err, "Não foi possível carregar as unidades."));
+      const message = handleApiError(
+        err,
+        "Não foi possível carregar as unidades.",
+        "Erro ao carregar unidades",
+      );
+
+      setError(message);
       throw err;
     } finally {
       if (requestId === lastUnitiesRequest.current) {
@@ -188,9 +206,13 @@ export function UnityProvider({ children }: UnityProviderProps) {
         return data;
       } catch (err) {
         if (requestId === lastUnityRequest.current) {
-          setError(
-            getErrorMessage(err, "Não foi possível carregar a unidade."),
+          const message = handleApiError(
+            err,
+            "Não foi possível carregar a unidade.",
+            "Erro ao carregar unidade",
           );
+
+          setError(message);
         }
 
         throw err;
@@ -234,13 +256,13 @@ export function UnityProvider({ children }: UnityProviderProps) {
       } catch (err) {
         if (requestId !== lastMembersRequest.current) return;
 
-        setError(
-          getErrorMessage(
-            err,
-            "Não foi possível carregar as pessoas da unidade.",
-          ),
+        const message = handleApiError(
+          err,
+          "Não foi possível carregar as pessoas da unidade.",
+          "Erro ao carregar pessoas",
         );
 
+        setError(message);
         throw err;
       } finally {
         if (requestId === lastMembersRequest.current) {
@@ -280,10 +302,13 @@ export function UnityProvider({ children }: UnityProviderProps) {
       } catch (err) {
         if (requestId !== lastConsultantsRequest.current) return;
 
-        setError(
-          getErrorMessage(err, "Não foi possível carregar os consultores."),
+        const message = handleApiError(
+          err,
+          "Não foi possível carregar os consultores.",
+          "Erro ao carregar consultores",
         );
 
+        setError(message);
         throw err;
       } finally {
         if (requestId === lastConsultantsRequest.current) {
@@ -332,10 +357,13 @@ export function UnityProvider({ children }: UnityProviderProps) {
 
         return created;
       } catch (err) {
-        setError(
-          getErrorMessage(err, "Não foi possível adicionar o consultor."),
+        const message = handleApiError(
+          err,
+          "Não foi possível adicionar o consultor.",
+          "Erro ao adicionar consultor",
         );
 
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);
@@ -378,8 +406,13 @@ export function UnityProvider({ children }: UnityProviderProps) {
             : prev,
         );
       } catch (err) {
-        setError(getErrorMessage(err, "Não foi possível remover o consultor."));
+        const message = handleApiError(
+          err,
+          "Não foi possível remover o consultor.",
+          "Erro ao remover consultor",
+        );
 
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);

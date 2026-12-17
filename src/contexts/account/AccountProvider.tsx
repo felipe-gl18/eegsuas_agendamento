@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import { AccountContext } from "./AccountContext";
 
@@ -34,7 +35,6 @@ async function request<T = void>(
     response = await fetch(`${API_URL}${path}`, {
       method,
       credentials: "include",
-      // Em FormData o browser define o Content-Type (com o boundary).
       headers:
         body !== undefined && !isFormData
           ? { "Content-Type": "application/json" }
@@ -77,6 +77,17 @@ function getErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
 }
 
+function handleApiError(err: unknown, fallback: string, title: string) {
+  const message = getErrorMessage(err, fallback);
+
+  toast.error(title, {
+    description: message,
+    position: "top-center",
+  });
+
+  return message;
+}
+
 // --------------------------------------------------------------------------
 // Provider
 // --------------------------------------------------------------------------
@@ -97,7 +108,6 @@ export function AccountProvider({ children }: AccountProviderProps) {
 
   const [error, setError] = useState<string | null>(null);
 
-  // Controle de requisições concorrentes.
   const lastProfileRequest = useRef(0);
 
   const clearError = useCallback(() => {
@@ -117,14 +127,19 @@ export function AccountProvider({ children }: AccountProviderProps) {
     try {
       const data = await request<AccountProfile>("/account");
 
-      // Ignora respostas de requisições antigas.
       if (requestId !== lastProfileRequest.current) return;
 
       setProfile(data);
     } catch (err) {
       if (requestId !== lastProfileRequest.current) return;
 
-      setError(getErrorMessage(err, "Erro ao carregar os dados da conta."));
+      const message = handleApiError(
+        err,
+        "Erro ao carregar os dados da conta.",
+        "Erro ao carregar perfil",
+      );
+
+      setError(message);
     } finally {
       if (requestId === lastProfileRequest.current) {
         setIsLoading(false);
@@ -142,14 +157,19 @@ export function AccountProvider({ children }: AccountProviderProps) {
         body: data,
       });
 
-      // Invalida um fetchProfile em andamento, que traria dados antigos.
       lastProfileRequest.current++;
 
       setProfile(updated);
 
       return updated;
     } catch (err) {
-      setError(getErrorMessage(err, "Erro ao atualizar o perfil."));
+      const message = handleApiError(
+        err,
+        "Erro ao atualizar o perfil.",
+        "Erro ao atualizar perfil",
+      );
+
+      setError(message);
       throw err;
     } finally {
       setIsSubmitting(false);
@@ -170,7 +190,13 @@ export function AccountProvider({ children }: AccountProviderProps) {
         body: data,
       });
     } catch (err) {
-      setError(getErrorMessage(err, "Erro ao alterar a senha."));
+      const message = handleApiError(
+        err,
+        "Erro ao alterar a senha.",
+        "Erro ao alterar senha",
+      );
+
+      setError(message);
       throw err;
     } finally {
       setIsSubmitting(false);
@@ -197,7 +223,13 @@ export function AccountProvider({ children }: AccountProviderProps) {
 
       return result;
     } catch (err) {
-      setError(getErrorMessage(err, "Erro ao excluir a conta."));
+      const message = handleApiError(
+        err,
+        "Erro ao excluir a conta.",
+        "Erro ao excluir conta",
+      );
+
+      setError(message);
       throw err;
     } finally {
       setIsSubmitting(false);

@@ -23,8 +23,10 @@ import type {
   CheckInToken,
   CreateCheckInTokenDTO,
   CreateAttendanceDTO,
+  CreateTrainingModuleDTO,
 } from "./types";
 import type { TrainingModuleFormPropsData } from "../../schemas/training-module.schema";
+import { toast } from "sonner";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3333";
 
@@ -135,6 +137,25 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
   }, []);
 
   // ------------------------------------------------------------------------
+  // Helpers
+  // ------------------------------------------------------------------------
+
+  function handleApiError(
+    err: unknown,
+    fallback: string,
+    title: string,
+  ): string {
+    const message = getErrorMessage(err, fallback);
+
+    toast.error(title, {
+      description: message,
+      position: "top-center",
+    });
+
+    return message;
+  }
+
+  // ------------------------------------------------------------------------
   // Formations
   // ------------------------------------------------------------------------
 
@@ -152,9 +173,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
         setFormations(data.data);
         setMeta(data.meta);
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível carregar as formações.",
+          "Erro ao carregar formações",
         );
 
         setError(message);
@@ -192,9 +214,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
 
         return sortedData;
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível carregar a formação.",
+          "Erro ao carregar formação",
         );
 
         setError(message);
@@ -220,7 +243,6 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
           body: data,
         });
 
-        // Refetch the current paginated list.
         await fetchFormations({
           page: meta?.page ?? 1,
           limit: meta?.limit ?? 9,
@@ -228,9 +250,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
 
         return newFormation;
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível criar a formação.",
+          "Erro ao criar formação",
         );
 
         setError(message);
@@ -274,9 +297,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
 
         return updatedFormation;
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível atualizar a formação.",
+          "Erro ao atualizar formação",
         );
 
         setError(message);
@@ -304,7 +328,6 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
         const newTotal = Math.max(0, (meta?.total ?? 1) - 1);
         const newTotalPages = Math.ceil(newTotal / limit);
 
-        // If the current page no longer exists, go to the previous page.
         const targetPage = Math.min(currentPage, Math.max(1, newTotalPages));
 
         setCurrentFormation((prev) => (prev?.id === id ? null : prev));
@@ -314,9 +337,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
           limit,
         });
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível excluir a formação.",
+          "Erro ao excluir formação",
         );
 
         setError(message);
@@ -334,15 +358,18 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
 
   // POST /training-tracks/:formationId/modules
   const createModule = useCallback(
-    async (formationId: string, dto: TrainingModuleFormPropsData) => {
+    async (
+      formationId: string,
+      data: CreateTrainingModuleDTO,
+    ): Promise<TrainingModule> => {
       setIsSubmitting(true);
       setError(null);
 
       try {
         const payload = {
-          name: dto.name.trim(),
-          workloadHours: Number(dto.workloadHours),
-          competencies: dto.competencies ?? [],
+          name: data.name.trim(),
+          workloadHours: Number(data.workloadHours),
+          competencies: data.competencies ?? [],
         };
 
         const createdModule = await request<TrainingModule>(
@@ -366,8 +393,13 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
 
         return createdModule;
       } catch (err) {
-        setError(getErrorMessage(err, "Não foi possível criar o módulo."));
+        const message = handleApiError(
+          err,
+          "Não foi possível criar o módulo.",
+          "Erro ao criar módulo",
+        );
 
+        setError(message);
         throw err;
       } finally {
         setIsSubmitting(false);
@@ -399,9 +431,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
 
         return updatedModule;
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível atualizar o módulo.",
+          "Erro ao atualizar módulo",
         );
 
         setError(message);
@@ -410,7 +443,7 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
         setIsSubmitting(false);
       }
     },
-    [],
+    [fetchFormationById],
   );
 
   // DELETE /training-tracks/:formationId/modules/:moduleId
@@ -420,15 +453,14 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
       setError(null);
 
       try {
-        await request(`/training-tracks/${formationId}/modules/${moduleId}`, {
-          method: "DELETE",
-        });
+        await request(`/training-tracks/${formationId}/modules/${moduleId}`);
 
         await fetchFormationById(formationId, { silent: true });
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível excluir o módulo.",
+          "Erro ao excluir módulo",
         );
 
         setError(message);
@@ -437,14 +469,14 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
         setIsSubmitting(false);
       }
     },
-    [],
+    [fetchFormationById],
   );
 
   // ------------------------------------------------------------------------
   // Attendances
   // ------------------------------------------------------------------------
-  // POST /training-sessions/:id/check-in-tokens  (ADMIN)
-  // Gera token + QR Code. Chame de novo para rotacionar o QR.
+
+  // POST /training-sessions/:id/check-in-tokens (ADMIN)
   const createCheckInToken = useCallback(
     async (
       sessionId: string,
@@ -459,9 +491,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
           { method: "POST", body: data ?? {} },
         );
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível gerar o QR Code da frequência.",
+          "Erro ao gerar QR Code",
         );
 
         setError(message);
@@ -473,8 +506,7 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
     [],
   );
 
-  // DELETE /training-sessions/:id/check-in-tokens  (ADMIN)
-  // Encerra a chamada: revoga todos os tokens ativos do encontro.
+  // DELETE /training-sessions/:id/check-in-tokens (ADMIN)
   const revokeCheckInTokens = useCallback(
     async (sessionId: string): Promise<{ revoked: number }> => {
       setIsSubmitting(true);
@@ -486,9 +518,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
           { method: "DELETE" },
         );
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível encerrar a chamada.",
+          "Erro ao encerrar chamada",
         );
 
         setError(message);
@@ -500,7 +533,7 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
     [],
   );
 
-  // GET /training-sessions/:id/attendances  (ADMIN)
+  // GET /training-sessions/:id/attendances (ADMIN)
   const fetchSessionAttendances = useCallback(
     async (sessionId: string): Promise<void> => {
       setIsLoading(true);
@@ -513,9 +546,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
 
         setAttendances(data);
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível carregar a lista de presença.",
+          "Erro ao carregar presenças",
         );
 
         setError(message);
@@ -527,7 +561,7 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
     [],
   );
 
-  // POST /attendances  (ADMIN) - registro manual
+  // POST /attendances (ADMIN) - registro manual
   const createAttendance = useCallback(
     async (data: CreateAttendanceDTO): Promise<Attendance> => {
       setIsSubmitting(true);
@@ -539,9 +573,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
           body: data,
         });
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível registrar a presença.",
+          "Erro ao registrar presença",
         );
 
         setError(message);
@@ -553,8 +588,7 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
     [],
   );
 
-  // PATCH /attendances/:id  (ADMIN) - alteração manual
-  // Atualiza a lista em memória sem precisar recarregar.
+  // PATCH /attendances/:id (ADMIN) - alteração manual
   const updateAttendance = useCallback(
     async (
       attendanceId: string,
@@ -577,9 +611,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
 
         return updated;
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível atualizar a presença.",
+          "Erro ao atualizar presença",
         );
 
         setError(message);
@@ -591,9 +626,8 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
     [],
   );
 
-  // POST /attendances/check-in  (aluno logado)
-  // Não mexe no `error` global: a página /check-in mostra o erro por conta própria
-  // (token expirado, não matriculado etc.), então só relança.
+  // POST /attendances/check-in (aluno logado)
+  // Não utiliza o toast global: a página /check-in trata os erros localmente.
   const checkIn = useCallback(async (token: string): Promise<CheckInResult> => {
     setIsSubmitting(true);
 
@@ -623,9 +657,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
 
         setTrainers(data);
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível carregar os formadores.",
+          "Erro ao carregar formadores",
         );
 
         setError(message);
@@ -661,9 +696,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
 
         return created;
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível adicionar o formador.",
+          "Erro ao adicionar formador",
         );
 
         setError(message);
@@ -689,9 +725,10 @@ export function FormationsProvider({ children }: FormationsProviderProps) {
 
         setTrainers((prev) => prev.filter((t) => t.userId !== userId));
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível remover o formador.",
+          "Erro ao remover formador",
         );
 
         setError(message);

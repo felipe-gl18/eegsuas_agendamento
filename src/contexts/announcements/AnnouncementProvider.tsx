@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import { AnnouncementContext } from "./AnnouncementContext";
 
@@ -33,12 +34,13 @@ async function request<T = void>(
     response = await fetch(`${API_URL}${path}`, {
       method,
       credentials: "include",
-      headers: body
-        ? {
-            "Content-Type": "application/json",
-          }
-        : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers:
+        body !== undefined
+          ? {
+              "Content-Type": "application/json",
+            }
+          : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new Error(
@@ -53,7 +55,7 @@ async function request<T = void>(
       ? data.message.join(" ")
       : data?.message;
 
-    throw new Error(message ?? "Ocorreu um erro. Tente novamente.");
+    throw new Error(message || "Ocorreu um erro. Tente novamente.");
   }
 
   if (response.status === 204) {
@@ -69,6 +71,17 @@ async function request<T = void>(
 
 function getErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
+}
+
+function handleApiError(err: unknown, fallback: string, title: string): string {
+  const message = getErrorMessage(err, fallback);
+
+  toast.error(title, {
+    description: message,
+    position: "top-center",
+  });
+
+  return message;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -116,7 +129,6 @@ export function AnnouncementProvider({ children }: AnnouncementProviderProps) {
           }`,
         );
 
-        // ignora resposta de uma busca/trilha que já não está na tela
         if (requestId !== lastRequestId.current) return;
 
         setAnnouncements(data.data);
@@ -124,9 +136,13 @@ export function AnnouncementProvider({ children }: AnnouncementProviderProps) {
       } catch (err) {
         if (requestId !== lastRequestId.current) return;
 
-        setError(
-          getErrorMessage(err, "Não foi possível carregar os comunicados."),
+        const message = handleApiError(
+          err,
+          "Não foi possível carregar os comunicados.",
+          "Erro ao carregar comunicados",
         );
+
+        setError(message);
         throw err;
       } finally {
         if (requestId === lastRequestId.current) {
@@ -152,9 +168,10 @@ export function AnnouncementProvider({ children }: AnnouncementProviderProps) {
 
         return data;
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível carregar o comunicado.",
+          "Erro ao carregar comunicado",
         );
 
         setError(message);
@@ -167,8 +184,6 @@ export function AnnouncementProvider({ children }: AnnouncementProviderProps) {
   );
 
   // POST /training-tracks/:trackId/announcements
-  // Salva e dispara os emails em segundo plano. A lista não é alterada aqui:
-  // a resposta não traz o autor, então quem chama recarrega com fetchAnnouncements.
   const createAnnouncement = useCallback(
     async (
       trackId: string,
@@ -186,9 +201,10 @@ export function AnnouncementProvider({ children }: AnnouncementProviderProps) {
           },
         );
       } catch (err) {
-        const message = getErrorMessage(
+        const message = handleApiError(
           err,
           "Não foi possível criar o comunicado.",
+          "Erro ao criar comunicado",
         );
 
         setError(message);
@@ -201,7 +217,6 @@ export function AnnouncementProvider({ children }: AnnouncementProviderProps) {
   );
 
   // POST /announcements/:id/resend
-  // Retorna quantos envios com falha serão reenviados.
   const resendFailed = useCallback(async (id: string): Promise<number> => {
     setIsSubmitting(true);
     setError(null);
@@ -214,9 +229,10 @@ export function AnnouncementProvider({ children }: AnnouncementProviderProps) {
 
       return data.resending;
     } catch (err) {
-      const message = getErrorMessage(
+      const message = handleApiError(
         err,
         "Não foi possível reenviar os emails com falha.",
+        "Erro ao reenviar emails",
       );
 
       setError(message);
@@ -248,7 +264,6 @@ export function AnnouncementProvider({ children }: AnnouncementProviderProps) {
   return (
     <AnnouncementContext.Provider
       value={{
-        // State
         announcements,
         meta,
         currentAnnouncement,
@@ -257,13 +272,11 @@ export function AnnouncementProvider({ children }: AnnouncementProviderProps) {
         isSubmitting,
         error,
 
-        // Announcements
         fetchAnnouncements,
         fetchAnnouncementById,
         createAnnouncement,
         resendFailed,
 
-        // Utilities
         setCurrentAnnouncement,
         clearError,
         clearAnnouncements,
