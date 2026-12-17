@@ -778,7 +778,9 @@ function SolicitationsContent() {
               }}
             >
               <SelectTrigger className="w-full sm:w-[180px]">
-                <SelectValue placeholder="Decisão" />
+                <SelectValue placeholder="Decisão">
+                  {!status ? "Todas as decisões" : STATUS_LABEL[status]}
+                </SelectValue>
               </SelectTrigger>
 
               <SelectContent>
@@ -798,9 +800,12 @@ function SolicitationsContent() {
               }}
             >
               <SelectTrigger className="w-full sm:w-[200px]">
-                <SelectValue placeholder="Validação" />
+                <SelectValue placeholder="Validação">
+                  {!validationStatus
+                    ? "Todas as validações"
+                    : VALIDATION_LABEL[validationStatus]}
+                </SelectValue>
               </SelectTrigger>
-
               <SelectContent>
                 <SelectItem value="ALL">Todas as validações</SelectItem>
                 <SelectItem value="APPROVED">Validação aprovada</SelectItem>

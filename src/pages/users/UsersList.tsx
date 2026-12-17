@@ -34,10 +34,9 @@ const PAGE_SIZE = 9;
 
 const ROLE_OPTIONS = [
   { value: "ALL", label: "Todos os papéis" },
+  { value: "SUPER_ADMIN", label: "Super Administrador" },
   { value: "ADMIN", label: "Administrador" },
-  { value: "TRAINER", label: "Instrutor" },
-  { value: "PARTICIPANT", label: "Participante" },
-  { value: "CONSULTANT", label: "Consultor" },
+  { value: "USER", label: "Usuário" },
 ] as const;
 
 const ROLE_STYLES: Record<string, string> = {
@@ -115,7 +114,9 @@ export default function UsersList() {
             }}
           >
             <SelectTrigger className="w-full sm:w-[190px]">
-              <SelectValue placeholder="Filtrar por papel" />
+              <SelectValue placeholder="Filtrar por papel">
+                {ROLE_OPTIONS.find((option) => option.value === role)?.label}
+              </SelectValue>
             </SelectTrigger>
 
             <SelectContent>
