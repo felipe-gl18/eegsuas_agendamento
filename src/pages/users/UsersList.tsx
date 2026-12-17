@@ -7,7 +7,6 @@ import {
   ShieldCheck,
   UserRound,
   BriefcaseBusiness,
-  Trash2,
   Building2,
   Briefcase,
 } from "lucide-react";
@@ -92,17 +91,6 @@ export default function UsersList() {
     });
   }, [fetchUsers, page, search, role]);
 
-  const handleRetry = () => {
-    fetchUsers({
-      page,
-      limit: PAGE_SIZE,
-      search,
-      ...(role !== "ALL"
-        ? { role: role as "ADMIN" | "SUPER_ADMIN" | "USER" }
-        : {}),
-    }).catch(() => {});
-  };
-
   return (
     <div className="space-y-5">
       {/* Search, filter and results count */}
@@ -120,8 +108,10 @@ export default function UsersList() {
           <Select
             value={role}
             onValueChange={(value) => {
-              setRole(value);
-              setPage(1);
+              if (value !== null) {
+                setRole(value);
+                setPage(1);
+              }
             }}
           >
             <SelectTrigger className="w-full sm:w-[190px]">

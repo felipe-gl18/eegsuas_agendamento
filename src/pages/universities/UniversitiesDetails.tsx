@@ -6,7 +6,6 @@ import {
   GraduationCap,
   Mail,
   FileText,
-  AlertCircle,
   Hash,
   BadgeCheck,
   CalendarDays,
@@ -79,13 +78,8 @@ export default function UniversityDetails() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const {
-    currentUniversity,
-    isLoading,
-    error,
-    fetchUniversityById,
-    clearError,
-  } = useUniversity();
+  const { currentUniversity, isLoading, fetchUniversityById, clearError } =
+    useUniversity();
 
   // ------------------------------------------------------------------------
   // Fetch university
@@ -177,12 +171,12 @@ export default function UniversityDetails() {
 
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-bold text-[#514949]">
-              {university.name}
+              {university!.name}
             </h2>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              {university.acronym
-                ? `Sigla: ${university.acronym}`
+              {university!.acronym
+                ? `Sigla: ${university!.acronym}`
                 : "Sem sigla cadastrada"}
             </p>
           </div>
@@ -191,11 +185,11 @@ export default function UniversityDetails() {
           <div>
             <span
               className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${getStatusClass(
-                university.status,
+                university!.status,
               )}`}
             >
               <BadgeCheck className="size-4" />
-              {getStatusLabel(university.status)}
+              {getStatusLabel(university!.status)}
             </span>
           </div>
         </div>
@@ -219,7 +213,7 @@ export default function UniversityDetails() {
                 </p>
 
                 <p className="mt-1 font-medium text-[#514949]">
-                  {university.name}
+                  {university!.name}
                 </p>
               </div>
             </div>
@@ -234,7 +228,7 @@ export default function UniversityDetails() {
                 <p className="text-xs text-muted-foreground">Sigla</p>
 
                 <p className="mt-1 font-medium text-[#514949]">
-                  {university.acronym}
+                  {university!.acronym}
                 </p>
               </div>
             </div>
@@ -251,10 +245,10 @@ export default function UniversityDetails() {
                 </p>
 
                 <a
-                  href={`mailto:${university.email}`}
+                  href={`mailto:${university!.email}`}
                   className="mt-1 block break-all font-medium text-[#514949] hover:underline"
                 >
-                  {university.email}
+                  {university!.email}
                 </a>
               </div>
             </div>
@@ -269,7 +263,7 @@ export default function UniversityDetails() {
                 <p className="text-xs text-muted-foreground">CNPJ</p>
 
                 <p className="mt-1 font-medium text-[#514949]">
-                  {formatCnpj(university.cnpj)}
+                  {formatCnpj(university!.cnpj)}
                 </p>
               </div>
             </div>
@@ -286,7 +280,7 @@ export default function UniversityDetails() {
                 </p>
 
                 <p className="mt-1 font-medium text-[#514949]">
-                  {getUniversityTypeLabel(university.type)}
+                  {getUniversityTypeLabel(university!.type)}
                 </p>
               </div>
             </div>
@@ -303,7 +297,7 @@ export default function UniversityDetails() {
                 </p>
 
                 <p className="mt-1 font-medium text-[#514949]">
-                  {getStatusLabel(university.status)}
+                  {getStatusLabel(university!.status)}
                 </p>
               </div>
             </div>
@@ -320,7 +314,7 @@ export default function UniversityDetails() {
                 </p>
 
                 <p className="mt-1 font-medium text-[#514949]">
-                  {formatDate(university.createdAt)}
+                  {formatDate(university!.createdAt)}
                 </p>
               </div>
             </div>
@@ -339,7 +333,7 @@ export default function UniversityDetails() {
             </div>
 
             <div className="rounded-lg bg-[#514949]/5 p-4">
-              {university.institutionalBondUrl ? (
+              {university!.institutionalBondUrl ? (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <FileText className="size-6 shrink-0 text-[#514949]" />
@@ -360,7 +354,7 @@ export default function UniversityDetails() {
                     size="sm"
                     onClick={() =>
                       window.open(
-                        university.institutionalBondUrl!,
+                        university!.institutionalBondUrl!,
                         "_blank",
                         "noopener,noreferrer",
                       )

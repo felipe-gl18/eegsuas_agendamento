@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Building2, Eye, Search, GraduationCap } from "lucide-react";
+import { Building2, Eye, GraduationCap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { Button } from "../../components/ui/button";
@@ -44,14 +44,6 @@ export default function UnitiesList() {
       );
     });
   }, [unities, search]);
-
-  // ------------------------------------------------------------------------
-  // Retry
-  // ------------------------------------------------------------------------
-
-  const handleRetry = () => {
-    fetchUnities().catch(() => {});
-  };
 
   // ------------------------------------------------------------------------
   // Render

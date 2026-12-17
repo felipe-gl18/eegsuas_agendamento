@@ -8,7 +8,6 @@ import {
   UserRound,
   BriefcaseBusiness,
   FileText,
-  AlertCircle,
   Hash,
 } from "lucide-react";
 
@@ -23,8 +22,7 @@ export default function UnityDetails() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const { currentUnity, isLoading, error, fetchUnityById, clearError } =
-    useUnity();
+  const { currentUnity, isLoading, fetchUnityById, clearError } = useUnity();
 
   // ------------------------------------------------------------------------
   // Fetch unity
@@ -117,11 +115,11 @@ export default function UnityDetails() {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-bold text-[#514949]">{unity.name}</h2>
+            <h2 className="text-xl font-bold text-[#514949]">{unity!.name}</h2>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              {unity.acronym
-                ? `Sigla: ${unity.acronym}`
+              {unity!.acronym
+                ? `Sigla: ${unity!.acronym}`
                 : "Sem sigla cadastrada"}
             </p>
           </div>
@@ -140,7 +138,7 @@ export default function UnityDetails() {
               </p>
 
               <p className="text-xl font-bold text-[#514949]">
-                {unity._count.users}
+                {unity!._count.users}
               </p>
             </div>
           </div>
@@ -156,7 +154,7 @@ export default function UnityDetails() {
               </p>
 
               <p className="text-xl font-bold text-[#514949]">
-                {unity._count.consultants}
+                {unity!._count.consultants}
               </p>
             </div>
           </div>
@@ -178,7 +176,7 @@ export default function UnityDetails() {
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">Nome da unidade</p>
 
-                <p className="mt-1 font-medium text-[#514949]">{unity.name}</p>
+                <p className="mt-1 font-medium text-[#514949]">{unity!.name}</p>
               </div>
             </div>
 
@@ -192,7 +190,7 @@ export default function UnityDetails() {
                 <p className="text-xs text-muted-foreground">Sigla</p>
 
                 <p className="mt-1 font-medium text-[#514949]">
-                  {unity.acronym ?? "Não cadastrada"}
+                  {unity!.acronym ?? "Não cadastrada"}
                 </p>
               </div>
             </div>
@@ -209,7 +207,7 @@ export default function UnityDetails() {
                 </p>
 
                 <p className="mt-1 font-medium text-[#514949]">
-                  {unity._count.users}
+                  {unity!._count.users}
                 </p>
               </div>
             </div>
@@ -226,7 +224,7 @@ export default function UnityDetails() {
                 </p>
 
                 <p className="mt-1 font-medium text-[#514949]">
-                  {unity._count.consultants}
+                  {unity!._count.consultants}
                 </p>
               </div>
             </div>
@@ -245,9 +243,9 @@ export default function UnityDetails() {
             </div>
 
             <div className="rounded-lg bg-[#514949]/5 p-4">
-              {unity.policy ? (
+              {unity!.policy ? (
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-                  {unity.policy}
+                  {unity!.policy}
                 </p>
               ) : (
                 <p className="text-sm text-muted-foreground">

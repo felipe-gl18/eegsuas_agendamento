@@ -635,7 +635,7 @@ function getColumns(
 }
 
 function SolicitationsContent() {
-  const { solicitations, meta, isLoading, error, fetchSolicitations } =
+  const { solicitations, meta, isLoading, fetchSolicitations } =
     useSolicitations();
 
   const [page, setPage] = useState(1);
@@ -716,8 +716,6 @@ function SolicitationsContent() {
 
   const lastItem = Math.min(page * PAGE_SIZE, total);
 
-  const filteredRows = table.getFilteredRowModel().rows;
-
   const handleFilterChange = (
     filter: "status" | "validation",
     value: string,
@@ -773,7 +771,11 @@ function SolicitationsContent() {
           <div className="flex flex-col gap-2 sm:flex-row">
             <Select
               value={status || "ALL"}
-              onValueChange={(value) => handleFilterChange("status", value)}
+              onValueChange={(value) => {
+                if (value !== null) {
+                  handleFilterChange("status", value);
+                }
+              }}
             >
               <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="Decisão" />
@@ -789,7 +791,11 @@ function SolicitationsContent() {
 
             <Select
               value={validationStatus || "ALL"}
-              onValueChange={(value) => handleFilterChange("validation", value)}
+              onValueChange={(value) => {
+                if (value !== null) {
+                  handleFilterChange("validation", value);
+                }
+              }}
             >
               <SelectTrigger className="w-full sm:w-[200px]">
                 <SelectValue placeholder="Validação" />

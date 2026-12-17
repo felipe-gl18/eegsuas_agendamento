@@ -164,7 +164,7 @@ export default function CreateTrainingAxis({
   return (
     <div className="space-y-4">
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogTrigger asChild>
+        <DialogTrigger>
           <Button>
             <FileAxis3D />
             Eixos

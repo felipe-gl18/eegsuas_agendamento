@@ -47,10 +47,6 @@ export default function UserEnrollments({ userId }: UserEnrollmentsProps) {
     });
   }, [userId, fetchUserEnrollments]);
 
-  const handleRetry = () => {
-    fetchUserEnrollments(userId).catch(() => {});
-  };
-
   // Busca e paginação no navegador: a rota devolve a lista completa.
   const filtered = useMemo(() => {
     const term = normalize(search.trim());
@@ -72,7 +68,6 @@ export default function UserEnrollments({ userId }: UserEnrollmentsProps) {
     currentPage * PAGE_SIZE,
   );
 
-  const hasError = !isLoadingEnrollments && enrollmentsError;
   const isEmpty =
     !isLoadingEnrollments && !enrollmentsError && filtered.length === 0;
 

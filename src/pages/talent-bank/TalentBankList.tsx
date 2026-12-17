@@ -45,10 +45,6 @@ export default function TalentBankList({
     });
   }, [fetchProfiles, page, search, refreshKey]);
 
-  const handleRetry = () => {
-    fetchProfiles({ page, limit: PAGE_SIZE, search }).catch(() => {});
-  };
-
   return (
     <div className="space-y-5">
       {/* Search and results count */}

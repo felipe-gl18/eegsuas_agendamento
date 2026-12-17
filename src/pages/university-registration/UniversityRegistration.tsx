@@ -79,7 +79,6 @@ export default function UniversityRegistration() {
     handleSubmit,
     control,
     setValue,
-    watch,
     formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -92,8 +91,6 @@ export default function UniversityRegistration() {
       document: undefined,
     },
   });
-
-  const selectedFile = watch("document");
 
   useEffect(() => {
     setValue("token", token);

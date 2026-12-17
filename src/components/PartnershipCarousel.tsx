@@ -28,7 +28,6 @@ import { requestDetailsSchema } from "../schemas/request-details.schema";
 import { requestDocumentsSchema } from "../schemas/request-documents.schema";
 import { SubmissionSuccessDialog } from "./Submissionsuccessdialog";
 import { toast } from "sonner";
-import type { DocumentReturn } from "./DocumentsList";
 import { showError, DocumentsList } from "./DocumentsList";
 import type { ActionType } from "../pages/solicitation/Solicitation";
 

@@ -19,7 +19,6 @@ import {
   SheetTrigger,
 } from "../../components/ui/sheet";
 
-import { Alert, AlertDescription } from "../../components/ui/alert";
 import { ScrollArea } from "../../components/ui/scroll-area";
 import { Separator } from "../../components/ui/separator";
 
@@ -30,7 +29,7 @@ interface AnnouncementSheetProps {
 export default function AnnouncementSheet({ trackId }: AnnouncementSheetProps) {
   const [open, setOpen] = useState(false);
 
-  const { announcements, fetchAnnouncements, isLoading, error, clearError } =
+  const { announcements, fetchAnnouncements, isLoading, clearError } =
     useAnnouncement();
 
   async function loadAnnouncements() {

@@ -25,7 +25,6 @@ import type {
   CreateAttendanceDTO,
   CreateTrainingModuleDTO,
 } from "./types";
-import type { TrainingModuleFormPropsData } from "../../schemas/training-module.schema";
 import { toast } from "sonner";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3333";

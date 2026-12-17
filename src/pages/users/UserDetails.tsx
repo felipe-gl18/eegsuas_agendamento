@@ -8,7 +8,6 @@ import {
   GraduationCap,
   CalendarDays,
   BookOpen,
-  AlertCircle,
   Building2,
   Briefcase,
 } from "lucide-react";
@@ -37,14 +36,8 @@ export default function UserDetails() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const {
-    currentUser,
-    enrollments,
-    isLoading,
-    error,
-    fetchUserById,
-    clearError,
-  } = useUsers();
+  const { currentUser, enrollments, isLoading, fetchUserById, clearError } =
+    useUsers();
 
   useEffect(() => {
     if (id) {
@@ -134,19 +127,19 @@ export default function UserDetails() {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-bold text-[#514949]">{user.name}</h2>
+            <h2 className="text-xl font-bold text-[#514949]">{user!.name}</h2>
 
             <p className="mt-1 break-all text-sm text-muted-foreground">
-              {user.email}
+              {user!.email}
             </p>
 
             <div className="mt-3">
               <span
                 className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
-                  ROLE_STYLES[user.role] ?? "bg-muted text-muted-foreground"
+                  ROLE_STYLES[user!.role] ?? "bg-muted text-muted-foreground"
                 }`}
               >
-                {ROLE_LABELS[user.role] ?? user.role}
+                {ROLE_LABELS[user!.role] ?? user!.role}
               </span>
             </div>
           </div>
@@ -167,7 +160,7 @@ export default function UserDetails() {
 
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">Nome completo</p>
-                <p className="mt-1 font-medium text-[#514949]">{user.name}</p>
+                <p className="mt-1 font-medium text-[#514949]">{user!.name}</p>
               </div>
             </div>
 
@@ -180,7 +173,7 @@ export default function UserDetails() {
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">E-mail</p>
                 <p className="mt-1 break-all font-medium text-[#514949]">
-                  {user.email}
+                  {user!.email}
                 </p>
               </div>
             </div>
@@ -196,7 +189,7 @@ export default function UserDetails() {
                   Papel na plataforma
                 </p>
                 <p className="mt-1 font-medium text-[#514949]">
-                  {ROLE_LABELS[user.role] ?? user.role}
+                  {ROLE_LABELS[user!.role] ?? user!.role}
                 </p>
               </div>
             </div>
@@ -210,14 +203,14 @@ export default function UserDetails() {
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">Universidade</p>
 
-                {user.university ? (
+                {user!.university ? (
                   <>
                     <p className="mt-1 font-medium text-[#514949]">
-                      {user.university.name}
+                      {user!.university.name}
                     </p>
 
                     <p className="text-xs text-muted-foreground">
-                      {user.university.acronym}
+                      {user!.university.acronym}
                     </p>
                   </>
                 ) : (
@@ -238,11 +231,11 @@ export default function UserDetails() {
                 <p className="text-xs text-muted-foreground">Unidade</p>
 
                 <p className="mt-1 font-medium text-[#514949]">
-                  {user.unity.name}
+                  {user!.unity.name}
                 </p>
 
                 <p className="text-xs text-muted-foreground">
-                  {user.unity.acronym}
+                  {user!.unity.acronym}
                 </p>
               </div>
             </div>
@@ -257,7 +250,7 @@ export default function UserDetails() {
                 <p className="text-xs text-muted-foreground">Ocupação</p>
 
                 <p className="mt-1 font-medium text-[#514949]">
-                  {user.occupation.name}
+                  {user!.occupation.name}
                 </p>
               </div>
             </div>
@@ -274,13 +267,13 @@ export default function UserDetails() {
                 </p>
 
                 <p className="mt-1 font-medium text-[#514949]">
-                  {formatDate(user.createdAt)}
+                  {formatDate(user!.createdAt)}
                 </p>
               </div>
             </div>
 
             {/* University status */}
-            {user.university && (
+            {user!.university && (
               <div className="flex items-start gap-3">
                 <div className="rounded-lg bg-[#514949]/10 p-2">
                   <GraduationCap className="size-4 text-[#514949]" />
@@ -297,7 +290,7 @@ export default function UserDetails() {
                         PENDING: "Pendente",
                         VERIFIED: "Verificada",
                         REJECTED: "Rejeitada",
-                      }[user.university.status]
+                      }[user!.university.status]
                     }
                   </p>
                 </div>

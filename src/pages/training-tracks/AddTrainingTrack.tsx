@@ -23,7 +23,7 @@ export default function AddTrainingTrack() {
 
   const { createFormation, isSubmitting, error, clearError } = useFormations();
 
-  const { axes, fetchAxes, isLoading } = useTrainingAxis();
+  const { axes, fetchAxes } = useTrainingAxis();
 
   useEffect(() => {
     fetchAxes().catch(() => {});

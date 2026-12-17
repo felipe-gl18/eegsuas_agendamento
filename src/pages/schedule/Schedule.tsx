@@ -506,7 +506,11 @@ export default function Schedule() {
 
                 <Select
                   value={selectedFormationId}
-                  onValueChange={handleFormationChange}
+                  onValueChange={(value) => {
+                    if (value !== null) {
+                      handleFormationChange(value);
+                    }
+                  }}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione uma formação">
@@ -534,7 +538,11 @@ export default function Schedule() {
 
                 <Select
                   value={selectedModuleId}
-                  onValueChange={setSelectedModuleId}
+                  onValueChange={(value) => {
+                    if (value !== null) {
+                      setSelectedModuleId(value);
+                    }
+                  }}
                   disabled={!selectedFormationId || isLoadingModules}
                 >
                   <SelectTrigger>

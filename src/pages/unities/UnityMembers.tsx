@@ -6,17 +6,8 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 
-import {
-  UsersRound,
-  Search,
-  ShieldCheck,
-  UserRound,
-  Mail,
-  BriefcaseBusiness,
-  AlertCircle,
-} from "lucide-react";
+import { UsersRound, Search, UserRound, BriefcaseBusiness } from "lucide-react";
 
-import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Skeleton } from "../../components/ui/skeleton";
 
@@ -50,8 +41,7 @@ const ROLE_STYLES: Record<string, string> = {
 };
 
 export default function UnityMembers({ unityId }: UnityMembersProps) {
-  const { members, membersMeta, isLoadingMembers, error, fetchMembers } =
-    useUnity();
+  const { members, membersMeta, isLoadingMembers, fetchMembers } = useUnity();
 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -81,14 +71,6 @@ export default function UnityMembers({ unityId }: UnityMembersProps) {
   const handleSearch = (value: string) => {
     setSearch(value);
     setPage(1);
-  };
-
-  // ------------------------------------------------------------------------
-  // Retry
-  // ------------------------------------------------------------------------
-
-  const handleRetry = () => {
-    loadMembers().catch(() => {});
   };
 
   // ------------------------------------------------------------------------
