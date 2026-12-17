@@ -88,8 +88,33 @@ export default function UserDetails() {
     );
   }
 
-  const user = currentUser;
+  // ------------------------------------------------------------------------
+  // Empty state
+  // ------------------------------------------------------------------------
 
+  if (!currentUser) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center">
+        <UserRound className="mb-4 size-10 text-muted-foreground" />
+
+        <h2 className="font-semibold text-[#514949]">Usuário não encontrado</h2>
+
+        <p className="mt-1 text-sm text-muted-foreground">
+          Não foi possível encontrar as informações deste usuário.
+        </p>
+
+        <Button
+          variant="outline"
+          className="mt-4"
+          onClick={() => navigate("/dashboard/users")}
+        >
+          Voltar para usuários
+        </Button>
+      </div>
+    );
+  }
+
+  const user = currentUser;
   // ------------------------------------------------------------------------
   // Details
   // ------------------------------------------------------------------------

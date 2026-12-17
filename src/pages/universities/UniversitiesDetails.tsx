@@ -124,8 +124,35 @@ export default function UniversityDetails() {
     );
   }
 
-  const university = currentUniversity;
+  // ------------------------------------------------------------------------
+  // Empty state
+  // ------------------------------------------------------------------------
 
+  if (!currentUniversity) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center">
+        <GraduationCap className="mb-4 size-10 text-muted-foreground" />
+
+        <h2 className="font-semibold text-[#514949]">
+          Universidade não encontrada
+        </h2>
+
+        <p className="mt-1 text-sm text-muted-foreground">
+          Não foi possível encontrar as informações desta universidade.
+        </p>
+
+        <Button
+          variant="outline"
+          className="mt-4"
+          onClick={() => navigate("/dashboard/universities")}
+        >
+          Voltar para universidades
+        </Button>
+      </div>
+    );
+  }
+
+  const university = currentUniversity;
   // ------------------------------------------------------------------------
   // Details
   // ------------------------------------------------------------------------

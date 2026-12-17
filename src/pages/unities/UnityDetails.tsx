@@ -69,8 +69,33 @@ export default function UnityDetails() {
     );
   }
 
-  const unity = currentUnity;
+  // ------------------------------------------------------------------------
+  // Empty state
+  // ------------------------------------------------------------------------
 
+  if (!currentUnity) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center">
+        <Building2 className="mb-4 size-10 text-muted-foreground" />
+
+        <h2 className="font-semibold text-[#514949]">Unidade não encontrada</h2>
+
+        <p className="mt-1 text-sm text-muted-foreground">
+          Não foi possível encontrar as informações desta unidade.
+        </p>
+
+        <Button
+          variant="outline"
+          className="mt-4"
+          onClick={() => navigate("/dashboard/unities")}
+        >
+          Voltar para unidades
+        </Button>
+      </div>
+    );
+  }
+
+  const unity = currentUnity;
   // ------------------------------------------------------------------------
   // Details
   // ------------------------------------------------------------------------

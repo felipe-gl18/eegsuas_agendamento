@@ -218,6 +218,8 @@ export function UsersProvider({ children }: UsersProviderProps) {
           `/users/${encodeURIComponent(id)}`,
         );
 
+        console.log(data);
+
         setCurrentUser(data);
 
         return data;
