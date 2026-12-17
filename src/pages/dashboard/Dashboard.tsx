@@ -83,23 +83,6 @@ export function Dashboard() {
 
       <DashboardFilters period={period} onChange={handlePeriodChange} />
 
-      {error && (
-        <Alert variant="destructive">
-          <AlertCircle className="size-4" />
-
-          <AlertTitle>Erro ao carregar o dashboard</AlertTitle>
-
-          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
-            <span>{error}</span>
-
-            <Button size="sm" variant="outline" onClick={handleRefresh}>
-              <RefreshCw className="mr-2 size-4" />
-              Tentar novamente
-            </Button>
-          </AlertDescription>
-        </Alert>
-      )}
-
       {isLoading && !overview ? (
         <DashboardSkeleton />
       ) : (

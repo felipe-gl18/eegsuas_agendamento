@@ -91,17 +91,6 @@ export default function TalentBankList({
         </div>
       )}
 
-      {/* Error */}
-      {!isLoading && error && (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-center">
-          <p className="text-sm text-destructive">{error}</p>
-
-          <Button variant="outline" className="mt-3" onClick={handleRetry}>
-            Tentar novamente
-          </Button>
-        </div>
-      )}
-
       {/* Empty state */}
       {!isLoading && !error && profiles.length === 0 && (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-14 text-center">

@@ -130,47 +130,6 @@ export default function UniversityDetails() {
     );
   }
 
-  // ------------------------------------------------------------------------
-  // Error
-  // ------------------------------------------------------------------------
-
-  if (error || !currentUniversity) {
-    return (
-      <div className="space-y-5">
-        <Button
-          variant="ghost"
-          className="gap-2 text-[#514949]"
-          onClick={() => navigate("/dashboard/universities")}
-        >
-          <ArrowLeft className="size-4" />
-          Voltar para universidades
-        </Button>
-
-        <div className="flex flex-col items-center justify-center rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-14 text-center">
-          <AlertCircle className="mb-4 size-10 text-destructive" />
-
-          <h3 className="font-semibold text-[#514949]">
-            Não foi possível carregar a universidade
-          </h3>
-
-          <p className="mt-2 text-sm text-muted-foreground">
-            {error ?? "Universidade não encontrada."}
-          </p>
-
-          <Button
-            variant="outline"
-            className="mt-4"
-            onClick={() => {
-              if (id) fetchUniversityById(id).catch(() => {});
-            }}
-          >
-            Tentar novamente
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   const university = currentUniversity;
 
   // ------------------------------------------------------------------------

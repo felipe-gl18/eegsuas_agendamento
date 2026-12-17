@@ -16,6 +16,7 @@ import { Button } from "../../components/ui/button";
 import { Alert, AlertDescription } from "../../components/ui/alert";
 import { useAccount } from "../../contexts/account/useAccount";
 import { Skeleton } from "../../components/ui/skeleton";
+import { useFormations } from "../../contexts/formations/useFormations";
 
 type SectionId = "notifications" | "security" | "roles" | "general";
 
@@ -155,15 +156,9 @@ export function AccountPage({ onAccountDeleted }: AccountPageProps) {
 }
 
 function ProfileFallback() {
-  const { error, isLoading, fetchProfile } = useAccount();
+  const { isLoading } = useFormations();
 
-  if (error && !isLoading) {
-    return (
-      <Button variant="outline" onClick={() => void fetchProfile()}>
-        Tentar novamente
-      </Button>
-    );
-  }
+  if (!isLoading) return null;
 
   return (
     <div className="space-y-4">

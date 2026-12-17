@@ -109,17 +109,6 @@ export default function UserEnrollments({ userId }: UserEnrollmentsProps) {
         </div>
       )}
 
-      {/* Erro */}
-      {hasError && (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-center">
-          <p className="text-sm text-destructive">{enrollmentsError}</p>
-
-          <Button variant="outline" className="mt-3" onClick={handleRetry}>
-            Tentar novamente
-          </Button>
-        </div>
-      )}
-
       {/* Vazio */}
       {isEmpty && (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-14 text-center">

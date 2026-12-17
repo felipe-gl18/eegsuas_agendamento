@@ -107,20 +107,6 @@ export default function AnnouncementSheet({ trackId }: AnnouncementSheetProps) {
                   Carregando comunicados...
                 </p>
               </div>
-            ) : error ? (
-              <div className="space-y-3 py-6">
-                <Alert variant="destructive">
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  onClick={loadAnnouncements}
-                >
-                  Tentar novamente
-                </Button>
-              </div>
             ) : announcements.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
                 <div className="flex size-14 items-center justify-center rounded-full bg-muted">

@@ -756,20 +756,6 @@ function SolicitationsContent() {
         </Button>
       </header>
 
-      {error && (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          <span>{error}</span>
-
-          <Button
-            variant="link"
-            onClick={() => load()}
-            className="shrink-0 text-red-700"
-          >
-            Tentar novamente
-          </Button>
-        </div>
-      )}
-
       <div className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-sm">

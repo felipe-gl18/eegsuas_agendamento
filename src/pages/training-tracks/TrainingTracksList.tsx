@@ -32,8 +32,7 @@ const statusConfig = {
 export default function TrainingTracksList() {
   const navigate = useNavigate();
 
-  const { formations, meta, isLoading, error, fetchFormations } =
-    useFormations();
+  const { formations, meta, isLoading, fetchFormations } = useFormations();
 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -48,14 +47,6 @@ export default function TrainingTracksList() {
       // Error is already handled by the context.
     });
   }, [fetchFormations, page, search]);
-
-  const handleRetry = () => {
-    fetchFormations({
-      page,
-      limit: PAGE_SIZE,
-      search,
-    }).catch(() => {});
-  };
 
   return (
     <div className="space-y-5">
@@ -92,19 +83,8 @@ export default function TrainingTracksList() {
         </div>
       )}
 
-      {/* Error */}
-      {!isLoading && error && (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-center">
-          <p className="text-sm text-destructive">{error}</p>
-
-          <Button variant="outline" className="mt-3" onClick={handleRetry}>
-            Tentar novamente
-          </Button>
-        </div>
-      )}
-
       {/* Empty state */}
-      {!isLoading && !error && formations.length === 0 && (
+      {!isLoading && formations.length === 0 && (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-14 text-center">
           <div className="mb-4 rounded-full bg-[#514949]/10 p-4">
             <GraduationCap className="size-8 text-[#514949]" />
@@ -125,7 +105,7 @@ export default function TrainingTracksList() {
       )}
 
       {/* Formation cards */}
-      {!isLoading && !error && formations.length > 0 && (
+      {!isLoading && formations.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {formations.map((formation) => (
             <div
@@ -196,7 +176,7 @@ export default function TrainingTracksList() {
       )}
 
       {/* Pagination */}
-      {!isLoading && !error && meta && meta.totalPages > 1 && (
+      {!isLoading && meta && meta.totalPages > 1 && (
         <DataPagination
           currentPage={meta.page}
           totalPages={meta.totalPages}

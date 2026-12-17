@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { AlertCircleIcon, Loader2Icon, Trash2Icon } from "lucide-react";
+import { Loader2Icon, Trash2Icon } from "lucide-react";
 
-import { Alert, AlertDescription } from "../../components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,7 +26,7 @@ export default function DeleteTrainingTrack({
 }: DeleteTrainingTrackProps) {
   const [open, setOpen] = useState(false);
 
-  const { deleteFormation, isSubmitting, error, clearError } = useFormations();
+  const { deleteFormation, isSubmitting, clearError } = useFormations();
 
   function handleOpenChange(value: boolean) {
     // Não deixa fechar enquanto a exclusão está em andamento.
@@ -43,9 +42,10 @@ export default function DeleteTrainingTrack({
   async function handleConfirm() {
     try {
       await deleteFormation(id);
-      setOpen(false);
     } catch {
-      // O contexto já disponibiliza a mensagem de erro.
+      // O Sonner já exibe o erro pelo contexto.
+    } finally {
+      setOpen(false);
     }
   }
 
@@ -73,13 +73,6 @@ export default function DeleteTrainingTrack({
               Esta ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
-
-          {error && (
-            <Alert variant="destructive" role="alert">
-              <AlertCircleIcon />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
 
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isSubmitting}>

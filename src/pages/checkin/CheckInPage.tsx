@@ -96,18 +96,6 @@ export function CheckInPage() {
             </>
           )}
         </CardHeader>
-
-        {status === "error" && (
-          <CardContent className="space-y-2">
-            <p className="text-muted-foreground text-sm">
-              Se o QR Code expirou, escaneie novamente o código que está na
-              tela.
-            </p>
-            <Button variant="outline" onClick={() => window.location.reload()}>
-              Tentar novamente
-            </Button>
-          </CardContent>
-        )}
       </Card>
     </main>
   );

@@ -203,28 +203,6 @@ export default function UnityMembers({ unityId }: UnityMembersProps) {
   }
 
   // ------------------------------------------------------------------------
-  // Error
-  // ------------------------------------------------------------------------
-
-  if (error && !isLoadingMembers) {
-    return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-12 text-center">
-        <AlertCircle className="mb-4 size-9 text-destructive" />
-
-        <h3 className="font-semibold text-[#514949]">
-          Não foi possível carregar os membros
-        </h3>
-
-        <p className="mt-2 text-sm text-destructive">{error}</p>
-
-        <Button variant="outline" className="mt-4" onClick={handleRetry}>
-          Tentar novamente
-        </Button>
-      </div>
-    );
-  }
-
-  // ------------------------------------------------------------------------
   // Render
   // ------------------------------------------------------------------------
 
